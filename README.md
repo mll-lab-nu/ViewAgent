@@ -1,8 +1,7 @@
 <h1 align="center">
   <img src="assets/viewsuite_logo.png" alt="ViewSuite logo" height="34" style="vertical-align: middle; margin-right: 6px;">
-  ViewSuite
+  Planning with the Views
 </h1>
-<p align="center"><b>Planning with the Views via Scene Self-Exploration</b></p>
 
 <!-- Badges -->
 <div align="center">
@@ -330,7 +329,7 @@ If you find ViewSuite useful in your research, please consider citing our paper:
 
 ```bibtex
 @article{wang2026viewsuite,
-  title   = {ViewSuite: View Planning via Scene Self-Exploration},
+  title   = {Planning with the Views},
   author  = {Wang, Kangrui and Li, Linjie and Yang, Zhengyuan and Chen, Shiqi and
              Wang, Zihan and Fei-Fei, Li and Wu, Jiajun and Guibas, Leonidas and
              Wang, Lijuan and Li, Manling},
