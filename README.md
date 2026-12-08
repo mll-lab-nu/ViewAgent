@@ -301,16 +301,28 @@ meshes. Each code version and the dataset revision that has every archive it dow
 | 2026-08-12 to 2026-08-23 (`c4c2ec0` ... `3cbe244`) | `12a2edf5b7f0a543e13a06c9e0e7eae9b76dc734` | the above and `ai2thor` |
 | 2026-09-06 (`8077547`) | `03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1` | `viewagent15k_scannet_open3d`, `viewagent15k_scannet_gs_test`, `viewagent15k_ai2thor`, `viewagent_scannet`, `viewagent_mindcube` |
 
-That code's download scripts read the dataset's main branch, so fetch the archives at the revision instead, e.g.:
+That code's download scripts read the dataset's main branch; pass the revision instead. The released task files are
+the filtered splits the paper used (530 test pairs) under their plain names, while the training configs read
+`data/viewsuite_15k/*_filter.jsonl`; link them. To train the first release's agent from `Qwen/Qwen2.5-VL-7B-Instruct`
+(the two checkpoints of the first release, `MLL-Lab/viewagent-all-qwen25vl7b` and `-ivp-qwen25vl7b`, are no longer
+hosted):
 
 ```bash
-git checkout 8077547
-hf download MLL-Lab/viewsuite viewagent15k_scannet_open3d.tar.gz --repo-type dataset \
-    --revision 03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1 --local-dir data
+git checkout 8077547 && export VIEWSUITE_ROOT=$PWD           # install as that commit's README says
+R=03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1
+python -m view_suite.utils.download_targz_hf --repo=MLL-Lab/viewsuite --revision=$R --out=data \
+    --files=viewagent15k_scannet_open3d.tar.gz,viewagent15k_scannet_gs_test.tar.gz,viewagent_mindcube.tar.gz
+python -m view_suite.utils.download_targz_hf --repo=MLL-Lab/viewsuite --revision=$R --out=data \
+    --files=viewagent_scannet.tar.gz                                # meshes of the render service
+ln -sfn viewagent15k_scannet_open3d data/viewsuite_15k
+for f in data/viewagent15k_scannet_open3d/*.jsonl; do ln -sfn "$(basename "$f")" "${f%.jsonl}_filter.jsonl"; done
+# start the render service (that README, section 3), then:
+cp client_url.txt client_url_2.txt                              # the view-graph builder reads client_url_2.txt
+cd GraphRL && bash examples/viewsuite/viewsuite_interactive_view_planning/run.sh
 ```
 
-The two checkpoints of the first release (`MLL-Lab/viewagent-all-qwen25vl7b`, `MLL-Lab/viewagent-ivp-qwen25vl7b`)
-are no longer hosted.
+For the earlier commits use the revision of the table and the archive `viewsuite_15k.tar.gz` (it extracts to
+`data/viewsuite_15k`, with the same task files); the `_filter` links are needed there too.
 
 ## 📝 Citation
 
