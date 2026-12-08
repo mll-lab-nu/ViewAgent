@@ -22,4 +22,4 @@ __all__ = ["HabitatGSP2V"]
 if __name__ == "__main__":
     from view_agent.envs._common.mcq_env import play_mcq
 
-    play_mcq(HabitatGSP2V, default_jsonl="data/viewagent15k_habitat_gs/path_to_view_test.jsonl", tag="habitat_gs_p2v")
+    play_mcq(HabitatGSP2V, default_jsonl="data/habitat_gs/path_to_view_test.jsonl", tag="habitat_gs_p2v")

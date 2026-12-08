@@ -37,7 +37,7 @@ Registration License v1.0). Check the upstream terms before you use it.
 ```bash
 export VIEWAGENT_ROOT=/path/to/ViewAgent
 bash view_agent/envs/habitat_gs/scripts/install_env.sh            # conda env: habitat-gs; checks out the submodule
-bash view_agent/envs/habitat_gs/scripts/download_data.sh client    # task jsonl + rendered views -> data/viewagent15k_habitat_gs/
+bash view_agent/envs/habitat_gs/scripts/download_data.sh client    # task jsonl + rendered views -> data/habitat_gs/
 bash view_agent/envs/habitat_gs/scripts/download_data.sh service   # the Habitat-GS GS dataset (~30 GB) -> data/gs_scenes/; InteriorGS terms first (examples/build_data_habitat_gs)
 ```
 
@@ -58,8 +58,8 @@ footprint is 0.8-2.3 GiB per worker. Set `PY_BIN` if the conda env is not at
 one scene may occupy; raise it when workers outnumber scenes, as on the test split.
 
 Two backends rasterize the same gaussians. `habitat_gs` is the Habitat-GS fork;
-`habitat_gs_splat` is gsplat, needs no CUDA-GL interop, and runs from the `viewagent-gs`
-env. On a matched camera the two agree to correlation 0.994, but the fork's rasterizer
+`habitat_gs_splat` is gsplat, needs no CUDA-GL interop, and runs from the env that
+`scripts/install_env.sh` builds (it has torch and gsplat). On a matched camera the two agree to correlation 0.994, but the fork's rasterizer
 silently loses interop on some hosts and returns black frames without erroring, so
 `habitat_gs_splat` is what the released evaluation uses. Select it with
 `SCANNET_BACKEND=habitat_gs_splat`.

@@ -16,7 +16,7 @@ the camera but IVP's navigation vocabulary does not use it.
 ```bash
 export VIEWAGENT_ROOT=/path/to/ViewAgent
 bash view_agent/envs/scannet/scripts/install_env.sh            # conda env `habitat` (habitat-sim headless) + view_agent[service]
-bash view_agent/envs/scannet/scripts/download_data.sh client   # task jsonl + views -> data/viewagent15k_scannet/
+bash view_agent/envs/scannet/scripts/download_data.sh client   # task jsonl + views -> data/scannet/
 bash view_agent/envs/scannet/scripts/download_data.sh service  # scene meshes (~32 GB) -> data/viewagent_scannet/scans/
 ```
 
@@ -51,7 +51,7 @@ Stress it: `python view_agent/envs/scannet/tests/stress_render_service.py --url=
 ## Env config keys
 
 ```yaml
-jsonl_path: data/viewagent15k_scannet/interactive_view_planning_test.jsonl
+jsonl_path: data/scannet/interactive_view_planning_test.jsonl
 render_backend: client            # client (service) | habitat (in-process, needs scannet_root + the habitat env)
 client_url_file_path: client_url.txt
 scannet_root: data/viewagent_scannet/scans   # habitat backend only
@@ -72,7 +72,7 @@ are OpenCV in ScanNet's own frame for both renderers, so poses pass straight thr
 ```bash
 # re-render a task split (P2V / V2P read images straight from disk)
 $GSPLAT_PY -m view_agent.envs.scannet._common.data_processing.render_gsplat_test \
-    --src data/viewagent15k_scannet \
+    --src data/scannet \
     --out data/viewagent15k_scannet_gsplat --gs_root data/scannet_3dgs_mcmc
 # IVP renders live, through the service's `gsplat` backend
 bash view_agent/envs/scannet/scripts/launch_service_gsplat.sh 10 0 1 8768 86400

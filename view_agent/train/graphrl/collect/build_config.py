@@ -1,7 +1,7 @@
 """Build the VAGEN evaluation config that collects the pass@N trajectory pool (D0).
 
     python -m view_agent.train.graphrl.collect.build_config \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --scene-fraction 0.5 --repeats 8 --out view_agent/train/graphrl/collect/configs/d0_scannet_half_pass8.yaml
 
 Why a generated file: the env maps a seed to a dataset row as ``seed % n_rows``, and the
@@ -76,7 +76,7 @@ def build(jsonl: Path, fraction: float, repeats: int, tag: str, base_rel: str) -
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--jsonl", default="data/viewagent15k_scannet/interactive_view_planning_train.jsonl")
+    ap.add_argument("--jsonl", default="data/scannet/interactive_view_planning_train.jsonl")
     ap.add_argument("--scene-fraction", type=float, default=0.5)
     ap.add_argument("--repeats", type=int, default=8)
     ap.add_argument("--tag", default="d0_scannet_half_pass8")

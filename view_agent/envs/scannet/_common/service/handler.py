@@ -312,7 +312,7 @@ def _ensure_scene_loaded(
         elif backend == "gsplat":
             # 3DGS reconstruction of the same ScanNet scene, rasterized with gsplat. Needs
             # torch + gsplat, which cannot share an interpreter with habitat-sim 0.3.3, so
-            # this backend runs from the `viewagent-gs` env. Cameras are OpenCV in ScanNet's
+            # this backend runs from the `habitat-gs` env. Cameras are OpenCV in ScanNet's
             # own frame, as for the mesh backend. Opt-in knobs (see gsplat_render.py):
             # SCANNET_GS_CAMERA_MODEL=habitat draws the intrinsics the way the mesh backend
             # does (default pinhole); SCANNET_GS_BACKGROUND="r,g,b" in [0, 1] (default black).
@@ -329,7 +329,7 @@ def _ensure_scene_loaded(
             # path needs no CUDA-GL interop, which the fork's rasterizer silently loses on
             # some hosts (it returns black frames without erroring). Corpus layout is the GS
             # one (<root>/<split>/<scene>/<scene>.gs.ply), so the path comes from the GS
-            # scene list; runs from the `viewagent-gs` env.
+            # scene list; runs from the `habitat-gs` env.
             from view_agent.envs.scannet._common.render.gsplat_render import GaussianSplatRenderer
             from view_agent.envs.habitat_gs._common.scene_list import scene_ply
 

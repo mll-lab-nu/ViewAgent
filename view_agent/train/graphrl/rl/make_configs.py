@@ -24,9 +24,9 @@ import yaml
 
 from view_agent.train.graphrl.sft_gen.graph.build import BAND_NAMES, band_of
 
-TRAIN_JSONL = "data/viewagent15k_scannet/interactive_view_planning_train.jsonl"
-EVAL_JSONL = "data/viewagent15k_scannet/interactive_view_planning_eval.jsonl"
-TEST_JSONL = "data/viewagent15k_scannet/interactive_view_planning_test.jsonl"
+TRAIN_JSONL = "data/scannet/interactive_view_planning_train.jsonl"
+EVAL_JSONL = "data/scannet/interactive_view_planning_eval.jsonl"
+TEST_JSONL = "data/scannet/interactive_view_planning_test.jsonl"
 HALF_ROWS = 2281            # first 96 of the 192 train scenes (the D0 half)
 
 

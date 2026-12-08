@@ -49,7 +49,7 @@ if __name__ == "__main__":
 
     raise SystemExit(run_ivp_demo(
         Ai2ThorIVPStructured,
-        default_jsonl="data/viewagent15k_ai2thor/interactive_view_planning_test.jsonl",
+        default_jsonl="data/ai2thor/interactive_view_planning_test.jsonl",
         default_client_url_file="client_url_ai2thor.txt",
         scene_label="AI2-THOR",
     ))

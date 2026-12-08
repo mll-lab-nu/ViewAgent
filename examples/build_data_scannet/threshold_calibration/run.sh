@@ -19,7 +19,7 @@ STUDY=${STUDY:?STUDY=<study directory>}
 step() {
   case "$1" in
     sample)
-      URL=${RENDER_URL:-$(cat client_url.txt 2>/dev/null || echo https://localhost:8813)}
+      URL=${RENDER_URL:-$(cat client_url.txt 2>/dev/null || echo http://127.0.0.1:10100)}
       x "$PY" "$HERE/sample.py" --dump "gemini-3.1-pro=${GEMINI_DUMP:?}" --dump "gpt-5.1=${GPT_DUMP:?}" \
         --corpus "${SCANNET_IVP_CORPUS:-$REPO/data/scannet}" --render_url "$URL" --out "$STUDY" ;;
     page)

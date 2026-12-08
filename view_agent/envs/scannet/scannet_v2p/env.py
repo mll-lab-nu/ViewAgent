@@ -22,4 +22,4 @@ __all__ = ["ScanNetV2P"]
 if __name__ == "__main__":
     from view_agent.envs._common.mcq_env import play_mcq
 
-    play_mcq(ScanNetV2P, default_jsonl="data/viewagent15k_scannet/view_to_path_test.jsonl", tag="scannet_v2p")
+    play_mcq(ScanNetV2P, default_jsonl="data/scannet/view_to_path_test.jsonl", tag="scannet_v2p")

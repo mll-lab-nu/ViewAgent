@@ -13,7 +13,7 @@ export VIEWAGENT_ROOT="${VIEWAGENT_ROOT:-$REPO_ROOT}"
 cd "$VIEWAGENT_ROOT"
 TAG="${1:-d0_scannet_half_pass8}"; K="${2:-1024}"; WORKERS="${3:-32}"; REGRET_PROMPTS="${4:-30}"
 PY="${PY_BIN:-python}"
-JSONL=data/viewagent15k_scannet/interactive_view_planning_train.jsonl
+JSONL=data/scannet/interactive_view_planning_train.jsonl
 POOL=exps/pools/$TAG.jsonl
 LOGDIR=exps/collect/_logs; mkdir -p "$LOGDIR" exps/pools exps/sft
 log() { echo "[$(date +%H:%M:%S)] $*"; }

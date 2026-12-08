@@ -1,7 +1,7 @@
 """Submit-only demonstrations: the current view IS the target view, the right answer is submit.
 
     python -m view_agent.train.graphrl.sft_gen.relabel.submit_only --pools <pool> ... \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl --k 512 \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl --k 512 \
         --out exps/sft/_submit_only_k512 --name submit_only --root .
 
 One row per demo: a single turn whose CURRENT VIEW frame is also shown as the TARGET VIEW, no

@@ -1,7 +1,7 @@
 """GRAIL on-policy perception rows: states the policies actually visited, with exact perception / belief labels.
 
     python -m view_agent.train.graphrl.sft_gen.relabel.grail_onpolicy --pools <train pools...> \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl --n 24000 \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl --n 24000 \
         --out exps/sft/_grail_onpolicy_k24000 --name grail_onpolicy --root . --path-remap ...
 
 Every turn of every rollout in the train pools is a real state (target view, top-down, history, current view) whose

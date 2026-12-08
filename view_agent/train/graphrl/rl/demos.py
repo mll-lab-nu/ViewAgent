@@ -16,7 +16,7 @@ target view replaced by the goal, plus ``demo_responses`` = the reply per turn),
 stats.json, and demo.yaml (the env spec for run_rl.sh PHASE=demo).
 
     python -m view_agent.train.graphrl.rl.demos --algo her_cur_graph --pool exps/pools/rl_iter1.jsonl \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --k 1024 --bands 10,80,10 --out exps/rl/demos_iter1 --root "$PWD"
 """
 from __future__ import annotations

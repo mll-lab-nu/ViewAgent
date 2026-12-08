@@ -1,8 +1,8 @@
 """Re-render a ScanNet task split with gsplat (the paper's Table 3 GS block).
 
-    conda_envs/viewagent-gs/bin/python -m \
+    conda_envs/habitat-gs/bin/python -m \
       view_agent.envs.scannet._common.data_processing.render_gsplat_test \
-      --src data/viewagent15k_scannet \
+      --src data/scannet \
       --out data/viewagent15k_scannet_gsplat \
       --gs_root data/scannet_3dgs_mcmc --split test
 
@@ -11,7 +11,7 @@ the Habitat mesh render to a 3DGS reconstruction of the same scene (SceneSplat-7
 `GaussianWorld/scannet_mcmc_3dgs`). That isolates rendering fidelity from everything else.
 
 The top-down reference is copied from the source: it is a map, not a view under test, and
-keeping it identical keeps the comparison to the rendered views. Needs the `viewagent-gs`
+keeping it identical keeps the comparison to the rendered views. Needs the `habitat-gs`
 env (torch + gsplat); one scene is loaded at a time.
 
 ``--camera_model habitat`` draws the camera the Habitat mesh renderer draws for the row's K (see

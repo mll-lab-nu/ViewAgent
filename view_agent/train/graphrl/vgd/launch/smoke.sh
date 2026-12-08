@@ -21,7 +21,7 @@ VAGEN_PY=${VAGEN_PY:-python3}                      # verl + sglang (full stage o
 GPUS=${GPUS:-0,1}
 SRC=${SRC:-$R/data/scannet}   # the ScanNet corpus (protocol: paper rows)
 N_SCENES=${N_SCENES:-3}; EPISODES=${EPISODES:-60}
-CLIENT_URL=${CLIENT_URL:-https://localhost:8813}
+CLIENT_URL=${CLIENT_URL:-http://127.0.0.1:10100}
 SMALL_MODEL=${SMALL_MODEL:-Qwen/Qwen2.5-VL-3B-Instruct}
 export RENDER_TLS_NO_VERIFY=1 DISABLE_VERSION_CHECK=1 PYTHONPATH="$R:$R/VAGEN${PYTHONPATH:+:$PYTHONPATH}"
 export LF_CLI=${LF_CLI:-"$PY -m llamafactory.cli"}

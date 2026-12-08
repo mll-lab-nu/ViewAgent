@@ -17,7 +17,7 @@ fileroot: ${oc.env:VIEWAGENT_ROOT}
 eval_tag: ${oc.env:EVAL_TAG,qwen2.5-vl-7b-instruct}
 corpus: ${oc.env:SCANNET_CORPUS,${fileroot}/data/scannet}
 
-# The paper's evaluation decoding (public ViewAgent examples/evaluation/eval_default.yaml):
+# The paper's evaluation decoding:
 # greedy, top_p 1, 1024 new tokens per call. No OpenRouter `reasoning` block for a local server.
 default_chat_config:
   temperature: 0.0

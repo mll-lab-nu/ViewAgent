@@ -38,9 +38,9 @@ import numpy as np
 from view_agent.envs._common.geometry import Y_UP_TO_Z_UP, c2w_se3_to_extrinsic
 
 CORPORA = {
-    "scannet": {"data": "viewagent15k_scannet", "label": "ScanNet", "up": 2, "y_up": False},
-    "ai2thor": {"data": "viewagent15k_ai2thor", "label": "AI2-THOR", "up": 1, "y_up": True},
-    "habitat_gs": {"data": "viewagent15k_habitat_gs", "label": "Habitat-GS", "up": 1, "y_up": True},
+    "scannet": {"data": "scannet", "label": "ScanNet", "up": 2, "y_up": False},
+    "ai2thor": {"data": "ai2thor", "label": "AI2-THOR", "up": 1, "y_up": True},
+    "habitat_gs": {"data": "habitat_gs", "label": "Habitat-GS", "up": 1, "y_up": True},
 }
 TASKS = ("p2v", "v2p", "ivp")
 TASK_FILES = {"p2v": "path_to_view", "v2p": "view_to_path", "ivp": "interactive_view_planning"}

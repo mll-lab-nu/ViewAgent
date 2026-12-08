@@ -34,7 +34,7 @@ data:
   dev_subset: 100
   dev_subset_seed: 0
   dataset_root: null            # image paths relative to the jsonl dir when null
-  client_url: ${VGD_CLIENT_URL:-}   # render service (https://<host>:8813; self-signed: RENDER_TLS_NO_VERIFY=1)
+  client_url: ${VGD_CLIENT_URL:-}   # render service (http://<host>:10100: examples/setup/start_render_service_scannet.sh)
   client_url_file: ${VGD_CLIENT_URL_FILE:-client_url.txt}   # used when client_url is empty
 
 env:

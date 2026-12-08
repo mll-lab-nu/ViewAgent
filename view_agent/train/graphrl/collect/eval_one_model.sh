@@ -37,7 +37,7 @@ sleep 5; log "GPU after stop: $(nvidia-smi --query-gpu=memory.used --format=csv,
 log "summary (strict)"
 $PY_BIN view_agent/train/graphrl/eval/pass_at_k.py $NAME
 export VIEWAGENT_PATH_REMAP=""
-$PY_BIN -m view_agent.train.graphrl.sft_gen._common.pool_from_eval --dump exps/collect/eval_pass8_$NAME/scannet --jsonl data/viewagent15k_scannet/interactive_view_planning_eval.jsonl --policy-version eval_$NAME --out exps/pools/eval_pass8_$NAME.jsonl 2>&1 | tail -1
+$PY_BIN -m view_agent.train.graphrl.sft_gen._common.pool_from_eval --dump exps/collect/eval_pass8_$NAME/scannet --jsonl data/scannet/interactive_view_planning_eval.jsonl --policy-version eval_$NAME --out exps/pools/eval_pass8_$NAME.jsonl 2>&1 | tail -1
 $PY_BIN view_agent/train/graphrl/eval/diag_eval.py exps/pools/eval_pass8_$NAME.jsonl 2>&1 | grep -v Warning
 $PY_BIN view_agent/train/graphrl/eval/diag_reach.py exps/pools/eval_pass8_$NAME.jsonl 2>&1 | grep -v Warning
 log "EVAL_DONE $NAME"

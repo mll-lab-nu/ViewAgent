@@ -20,7 +20,7 @@ step kept (`final_rl/best_hf`), stopped after 200 steps without a new best (at m
 | Paper | Table 3 "Our Method"; Algorithm 1, Sec. 4, App. C |
 | Config | `view_agent/train/graphrl/vgd/configs/scannet_main_method_local.yaml` (1 node x 8 GPUs; = `scannet_main_method.yaml` + single-node settings: rollout memory 0.4 of the free GPU memory, local SFT launcher). `scannet_main_method.yaml` = the 2-node variant (needs a Ray cluster across the hosts; see the storage contract in `controller.py`) |
 | Hardware / time (ours) | 1 node x 8 H200 141 GB next to the ScanNet render service, about 36 h: PPO steps 97-134 s (rounds 0-2), final PPO 134 s per step; final PPO stopped at step 600, best step 400 (dev-100 0.57). On 80 GB GPUs set `rl.gpu_memory_utilization=0.35` |
-| Needs | the corpus (`build_data_scannet`), the ScanNet render service at `VGD_CLIENT_URL` (default `https://localhost:8813`; self-signed TLS: `RENDER_TLS_NO_VERIFY=1`), the base model (`VGD_BASE_MODEL`), the pinned env (`VAGEN_PY`) |
+| Needs | the corpus (`build_data_scannet`), the ScanNet render service at `VGD_CLIENT_URL` (default `http://127.0.0.1:10100`, as `examples/setup/start_render_service_scannet.sh` serves it; with self-signed TLS set `RENDER_TLS_NO_VERIFY=1`), the base model (`VGD_BASE_MODEL`), the pinned env (`VAGEN_PY`) |
 
 ## Steps
 

@@ -22,7 +22,7 @@ Intrinsics (``camera_model``):
   by 1.0026 and keep cy at 129.9, about 2 px lower than the mesh view.
 
 Needs `torch` and `gsplat`, which habitat-sim 0.3.3 cannot share an interpreter with, so this
-lives in its own conda env (see `scripts/install_env.sh --gsplat`).
+lives in its own conda env (view_agent/envs/habitat_gs/scripts/install_env.sh builds one).
 """
 from __future__ import annotations
 

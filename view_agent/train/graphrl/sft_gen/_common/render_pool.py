@@ -8,7 +8,7 @@ views are dataset files and never rendered.
 
     # everything a pool refers to (RL pool without a cache: ~24k unique views of 48k turns)
     python -m view_agent.train.graphrl.sft_gen._common.render_pool --pool exps/rl/<run>/pool.jsonl \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl
+        --jsonl data/scannet/interactive_view_planning_train.jsonl
     # only what one SFT dataset uses (build_sft_data.sh does this after selecting the demos)
     python -m view_agent.train.graphrl.sft_gen._common.render_pool --images exps/sft/<name>_k1024/images.txt \
         --pool exps/rl/<run>/pool.jsonl --jsonl ...

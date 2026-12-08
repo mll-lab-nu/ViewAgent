@@ -16,7 +16,7 @@ code. Roll is available.
 ```bash
 export VIEWAGENT_ROOT=/path/to/ViewAgent
 bash view_agent/envs/ai2thor/scripts/install_env.sh            # view_agent[service,ai2thor]; needs libvulkan1
-bash view_agent/envs/ai2thor/scripts/download_data.sh client   # task jsonl + rendered views -> data/viewagent15k_ai2thor/
+bash view_agent/envs/ai2thor/scripts/download_data.sh client   # task jsonl + rendered views -> data/ai2thor/
 bash view_agent/envs/ai2thor/scripts/download_data.sh service  # warm the AI2-THOR scene cache (~/.ai2thor)
 ```
 

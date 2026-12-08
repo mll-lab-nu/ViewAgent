@@ -11,41 +11,41 @@ defaults:
 
 envs:
   - name: HabitatGSP2V
-    n_envs: 376
+    n_envs: 235
     tag_id: habitat_gs_p2v
-    seed: [1, 376, 1]
+    seed: [1, 235, 1]
     split: test
     max_turns: 1
     harness: no_concat
     config:
-      jsonl_path: ${fileroot}/data/viewagent15k_habitat_gs/path_to_view_test.jsonl
-      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      jsonl_path: ${fileroot}/data/habitat_gs/path_to_view_test.jsonl
+      image_size: [256, 256]     # images handed to the model; the dataset images are 256 x 256
       format: answer
 
   - name: HabitatGSV2P
-    n_envs: 376
+    n_envs: 235
     tag_id: habitat_gs_v2p
-    seed: [1, 376, 1]
+    seed: [1, 235, 1]
     split: test
     max_turns: 1
     harness: no_concat
     config:
-      jsonl_path: ${fileroot}/data/viewagent15k_habitat_gs/view_to_path_test.jsonl
-      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      jsonl_path: ${fileroot}/data/habitat_gs/view_to_path_test.jsonl
+      image_size: [256, 256]     # images handed to the model; the dataset images are 256 x 256
       format: answer
 
   - name: HabitatGSIVP
-    n_envs: 376
+    n_envs: 235
     tag_id: habitat_gs_ivp
-    seed: [1, 376, 1]
+    seed: [1, 235, 1]
     split: test
     max_turns: 10
     harness: concat                 # one growing conversation (the ViewAgent protocol)
     response_length_per_turn: 32768  # becomes max_tokens; see _base.yaml
     config:
-      jsonl_path: ${fileroot}/data/viewagent15k_habitat_gs/interactive_view_planning_test.jsonl
+      jsonl_path: ${fileroot}/data/habitat_gs/interactive_view_planning_test.jsonl
       client_url_file_path: ${fileroot}/client_url_habitat_gs.txt
-      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      image_size: [256, 256]     # images handed to the model; the dataset images are 256 x 256
       format: action_legacy      # <think>..</think><action>..</action>, answer(...): the released checkpoints\' format
       max_turns: 10
 

@@ -9,7 +9,7 @@ identical to strict after it).
 import json, glob, collections, sys
 
 def main() -> None:
-    rows=[json.loads(l) for l in open("data/viewagent15k_scannet/interactive_view_planning_eval.jsonl")]
+    rows=[json.loads(l) for l in open("data/scannet/interactive_view_planning_eval.jsonl")]
     N=560
     def band(d): return "short" if d<3.5 else ("medium" if d<=6.0 else "long")
     print(f"{'model':20s} {'eps':>5} {'p@1 incl':>8} {'p@1 strict':>10} | {'prompts8':>8} {'p@8 incl':>8} {'p@8 strict':>10}  strict p@8 short/medium/long (n)")

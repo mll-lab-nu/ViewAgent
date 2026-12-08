@@ -91,7 +91,7 @@ SPECS: Dict[str, ServiceSpec] = {
         # set by GPU memory, not by scene count -- pass --workers scannet_gs=N.
         corpus="scannet_gs", port=8768, url_file="client_url_scannet_gs.txt",
         launch_script="view_agent/envs/scannet/scripts/launch_service_gsplat.sh",
-        interpreter_env="GSPLAT_PY", interpreter_default="../conda_envs/viewagent-gs/bin/python",
+        interpreter_env="GSPLAT_PY", interpreter_default="../conda_envs/habitat-gs/bin/python",
         launch_env_name="GSPLAT_PY",
         data_root_env="SCANNET_GS_ROOT", data_root_default="data/scannet_3dgs_mcmc",
     ),
@@ -104,7 +104,7 @@ SPECS: Dict[str, ServiceSpec] = {
         # corr 0.994-0.998. Set HABITAT_GS_BACKEND=habitat_gs to use the fork.
         corpus="habitat_gs", port=8812, url_file="client_url_habitat_gs.txt",
         launch_script="view_agent/envs/scannet/scripts/launch_service.sh",
-        interpreter_env="HABITAT_GS_PY", interpreter_default="../conda_envs/viewagent-gs/bin/python",
+        interpreter_env="HABITAT_GS_PY", interpreter_default="../conda_envs/habitat-gs/bin/python",
         launch_env_name="HABITAT_PY",
         data_root_env="SCANNET_ROOT", data_root_default="data/gs_scenes",
         extra_env={"SCANNET_BACKEND": os.environ.get("HABITAT_GS_BACKEND", "habitat_gs_splat")},

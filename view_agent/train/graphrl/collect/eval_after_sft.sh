@@ -44,7 +44,7 @@ log "summary"
 export VIEWAGENT_PATH_REMAP=""
 for n in base her_final her_final_filtered; do
     $PY_BIN -m view_agent.train.graphrl.sft_gen._common.pool_from_eval --dump exps/collect/eval_pass8_$n/scannet \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_eval.jsonl --policy-version eval_$n --out exps/pools/eval_pass8_$n.jsonl | tail -1
+        --jsonl data/scannet/interactive_view_planning_eval.jsonl --policy-version eval_$n --out exps/pools/eval_pass8_$n.jsonl | tail -1
 done
 $PY_BIN - <<'EOF' | tee ~/eval_summary.txt
 import json, collections
@@ -52,7 +52,7 @@ from pathlib import Path
 from view_agent.train.graphrl.sft_gen._common.pool import read_pool, group_by_prompt
 from view_agent.train.graphrl.sft_gen._common.nav import within_threshold
 from view_agent.train.graphrl.sft_gen.graph.build import band_of
-rows=[json.loads(l) for l in open('data/viewagent15k_scannet/interactive_view_planning_eval.jsonl')]
+rows=[json.loads(l) for l in open('data/scannet/interactive_view_planning_eval.jsonl')]
 print(f"{'model':20s} {'eps':>5} {'pass@1':>7} {'pass@8':>7} {'reach@8':>8} {'submit%':>8} {'avg_turns':>9}  pass@8 short/medium/long")
 for n in ("base","her_final","her_final_filtered"):
     p=Path(f'exps/pools/eval_pass8_{n}.jsonl')

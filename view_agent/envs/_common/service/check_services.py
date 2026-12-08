@@ -36,11 +36,11 @@ from PIL import Image
 #: corpus -> (env class path, corpus directory, client-url file)
 CORPORA: Dict[str, Tuple[str, str, str]] = {
     "scannet": ("view_agent.envs.scannet.scannet_ivp.env:ScanNetIVPStructured",
-                "viewagent15k_scannet", "client_url.txt"),
+                "scannet", "client_url.txt"),
     "ai2thor": ("view_agent.envs.ai2thor.ai2thor_ivp.env:Ai2ThorIVPStructured",
-                "viewagent15k_ai2thor", "client_url_ai2thor.txt"),
+                "ai2thor", "client_url_ai2thor.txt"),
     "habitat_gs": ("view_agent.envs.habitat_gs.habitat_gs_ivp.env:HabitatGSIVPStructured",
-                   "viewagent15k_habitat_gs", "client_url_habitat_gs.txt"),
+                   "habitat_gs", "client_url_habitat_gs.txt"),
 }
 #: A frame this dark is the classic symptom of a renderer that lost its GL context.
 BLACK_MEAN = 1.0

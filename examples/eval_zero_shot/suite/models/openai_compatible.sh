@@ -4,7 +4,7 @@
 #
 #   OPENAI_BASE_URL=http://127.0.0.1:8000/v1 bash examples/eval_zero_shot/suite/models/openai_compatible.sh <served model name> [tasks...] [--detach]
 #
-#   e.g. vllm serve model/VGD-Qwen2.5-VL-7B-ScanNet --served-model-name vgd-scannet --port 8000 --max-model-len 32768
+#   e.g. vllm serve models/VGD-Qwen2.5-VL-7B-ScanNet --served-model-name vgd-scannet --port 8000 --max-model-len 32768
 #        python -m sglang.launch_server --model-path ... --served-model-name vgd-scannet --port 8000 --context-length 32768
 #
 # Drops the OpenRouter-only request fields (reasoning, usage) that such servers reject, and caps

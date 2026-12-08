@@ -21,7 +21,7 @@ No goal relabeling and no rendered goals: the target image is the row's own. Sam
 layout as her_final.py (LLaMA-Factory sharegpt + sft.json + stats.json).
 
     python -m view_agent.train.graphrl.sft_gen.nearmiss.build --pool exps/pools/d0_scannet_half_pass8.jsonl \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl --k 1024 --out exps/sft/nearmiss_k1024
+        --jsonl data/scannet/interactive_view_planning_train.jsonl --k 1024 --out exps/sft/nearmiss_k1024
 """
 from __future__ import annotations
 
@@ -217,7 +217,7 @@ def _target_pose_of(row: dict) -> List[float]:
 def _target_image_of(row: dict, like: str) -> str:
     """The row's target frame, located next to the corpus like the pool's own paths."""
     rel = row["image_detail"]["target_view"]["path"]
-    cand = os.path.join(ROOT, "data", "viewagent15k_scannet", rel)
+    cand = os.path.join(ROOT, "data", "scannet", rel)
     return cand
 
 

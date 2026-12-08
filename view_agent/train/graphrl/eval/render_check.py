@@ -37,7 +37,7 @@ def main() -> int:
     ap.add_argument("--jsonl", default=None, help="instead of the fixture: draw --n rows from --n scenes of this jsonl")
     ap.add_argument("--n", type=int, default=8, help="rows (= scenes) to check when drawing from --jsonl")
     ap.add_argument("--views", default="init_view,target_view", help="which stored views to re-render (jsonl mode)")
-    ap.add_argument("--data-dir", default="data/viewagent15k_scannet", help="where the fixture's image paths live")
+    ap.add_argument("--data-dir", default="data/scannet", help="where the fixture's image paths live")
     ap.add_argument("--out", default="exps/render_check")
     ap.add_argument("--root", default=".")
     ap.add_argument("--client-url-file", default=None, help="render service URL file (default <root>/client_url.txt)")

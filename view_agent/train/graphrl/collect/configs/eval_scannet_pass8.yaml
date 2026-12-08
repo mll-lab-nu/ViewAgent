@@ -4514,7 +4514,7 @@ envs:
   harness: ivp_history
   response_length_per_turn: 1536
   config:
-    jsonl_path: ${fileroot}/data/viewagent15k_scannet/interactive_view_planning_eval.jsonl
+    jsonl_path: ${fileroot}/data/scannet/interactive_view_planning_eval.jsonl
     client_url_file_path: ${fileroot}/client_url.txt
     image_size:
     - 256

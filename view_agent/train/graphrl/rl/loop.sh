@@ -19,7 +19,7 @@ K=${K:-1024}; ALGO=${ALGO:-her_cur_graph}   # sft_gen algorithm for the demo rou
 RL_STEPS=${RL_STEPS:-0}                   # 0 = one epoch (steps_per_epoch = prompts / BATCH)
 FINAL_STEPS=${FINAL_STEPS:-0}
 TRAIN=${TRAIN:-$R/exps/rl/configs/train_uniform_n2281.yaml}   # whole D0 half, unweighted
-JSONL=$R/data/viewagent15k_scannet/interactive_view_planning_train.jsonl
+JSONL=$R/data/scannet/interactive_view_planning_train.jsonl
 RL=$R/view_agent/train/graphrl/rl
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$ROOT/loop.log"; }
 latest_hf() { ls -d "$1"/verl_checkpoints/global_step_*/actor/huggingface 2>/dev/null | sort -t_ -k3 -n | tail -1; }

@@ -53,7 +53,7 @@ service() {
     echo "Note: this includes converted copies of 64 InteriorGS scenes (interior_*). Read and accept the" \
          "InteriorGS Terms of Use first: https://github.com/manycore-research/InteriorGS" >&2
     "$PY" -m view_agent.utils.download_snapshot_hf \
-        --repo=RukawaY/gs_scenes \
+        --repo=RukawaY/gs_scenes --revision=ed92c666c45c16750b8bb062a835aac21326f51e \
         --allow="train/**,val/**,*.scene_dataset_config.json,README.md" \
         --out="$GS_ROOT"
 }

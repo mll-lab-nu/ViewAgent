@@ -85,7 +85,7 @@ if __name__ == "__main__":
 
     raise SystemExit(run_ivp_demo(
         HabitatGSIVPStructured,
-        default_jsonl="data/viewagent15k_habitat_gs/interactive_view_planning_test.jsonl",
+        default_jsonl="data/habitat_gs/interactive_view_planning_test.jsonl",
         default_client_url_file="client_url_habitat_gs.txt",
         scene_label="Habitat-GS",
     ))

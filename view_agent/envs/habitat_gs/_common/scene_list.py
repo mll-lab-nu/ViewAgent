@@ -46,7 +46,7 @@ def scene_dir(root: str, scene_id: str, split: Optional[str] = None) -> str:
             return d
     raise FileNotFoundError(
         f"scene {scene_id!r} not found under {root}/{{{','.join(SPLITS)}}}. "
-        f"Did you run scripts/habitat_gs/download_habitat_gs_service_data.sh?"
+        f"Did you run view_agent/envs/habitat_gs/scripts/download_data.sh service?"
     )
 
 

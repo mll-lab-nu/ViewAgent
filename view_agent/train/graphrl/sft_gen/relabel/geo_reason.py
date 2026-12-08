@@ -151,7 +151,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--style", choices=["geo", "geo_td", "none"], default="geo")
-    ap.add_argument("--jsonl", default="data/viewagent15k_scannet/interactive_view_planning_train.jsonl", help="for geo_td: top-down intrinsics")
+    ap.add_argument("--jsonl", default="data/scannet/interactive_view_planning_train.jsonl", help="for geo_td: top-down intrinsics")
     args = ap.parse_args()
     src, out = Path(args.src), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

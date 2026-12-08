@@ -22,4 +22,4 @@ __all__ = ["Ai2ThorP2V"]
 if __name__ == "__main__":
     from view_agent.envs._common.mcq_env import play_mcq
 
-    play_mcq(Ai2ThorP2V, default_jsonl="data/viewagent15k_ai2thor/path_to_view_test.jsonl", tag="ai2thor_p2v")
+    play_mcq(Ai2ThorP2V, default_jsonl="data/ai2thor/path_to_view_test.jsonl", tag="ai2thor_p2v")

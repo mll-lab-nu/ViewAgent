@@ -1,7 +1,7 @@
 """Hindsight demonstration builders: the one module the two experiment arms differ in.
 
     python -m view_agent.train.graphrl.sft_gen.graph.build --pool exps/pools/d0_scannet.jsonl \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --method graph --k 1024 --out exps/sft/d0_graph_k1024
 
 Both arms turn a rollout PREFIX into a demonstration for a hindsight goal ``g``: the first

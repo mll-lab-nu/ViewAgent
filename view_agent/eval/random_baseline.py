@@ -37,9 +37,9 @@ from view_agent.eval.analysis import SHORT_D, pair_geometry
 from view_agent.eval.summarize import gt_action_len
 
 CORPORA = {
-    "scannet": ("viewagent15k_scannet", "ScanNet"),
-    "ai2thor": ("viewagent15k_ai2thor", "Ai2Thor"),
-    "habitat_gs": ("viewagent15k_habitat_gs", "HabitatGS"),
+    "scannet": ("scannet", "ScanNet"),
+    "ai2thor": ("ai2thor", "Ai2Thor"),
+    "habitat_gs": ("habitat_gs", "HabitatGS"),
 }
 TASK_FILES = {"p2v": "path_to_view_test.jsonl", "v2p": "view_to_path_test.jsonl",
               "ivp": "interactive_view_planning_test.jsonl"}

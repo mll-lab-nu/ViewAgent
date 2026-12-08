@@ -53,7 +53,7 @@ envs:
     config:
       protocol: paper               # see view_agent/envs/_common/ivp_paper.py: PAPER_PROTOCOL
       jsonl_path: ${corpus}/interactive_view_planning_dev100.jsonl
-      client_url: ${oc.env:RENDER_URL,https://localhost:8813}   # needs RENDER_TLS_NO_VERIFY=1 for the self-signed cert
+      client_url: ${oc.env:RENDER_URL,http://127.0.0.1:10100}
 
 experiment:
   dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet_dev

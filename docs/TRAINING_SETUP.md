@@ -68,14 +68,14 @@ host; `HF_TOKEN` for gated downloads, `WANDB_API_KEY` for W&B logging (optional)
 ## 4. Data, model, render service
 
 ```bash
-bash view_agent/envs/scannet/scripts/download_data.sh service    # scans for the renderer (5.4 GB, 286 scenes)
+bash view_agent/envs/scannet/scripts/download_data.sh service    # meshes for the renderer (~32 GB, 286 scenes)
 bash examples/setup/download_models.sh                       # Qwen2.5-VL-7B-Instruct -> models/
 GPUS=0,1,2,3 WORKERS=40 bash examples/setup/start_render_service_scannet.sh     # 10 workers/GPU, ~10 GB each
 echo http://127.0.0.1:10100 > client_url.txt; bash examples/setup/check_render_service.sh
 ```
 
-The training corpus is built, not downloaded: `examples/build_data_scannet` (-> `data/scannet`, the default of the
-VGD configs; its README lists the inputs). Download the scans and the model in parallel with step 2 (they don't
+The training corpus is downloaded by `view_agent/envs/scannet/scripts/download_data.sh client` (-> `data/scannet`,
+the default of the VGD configs); `examples/build_data_scannet` rebuilds it from scratch (its README lists the inputs). Download the scans and the model in parallel with step 2 (they don't
 depend on it). On a shared renderer write its URL into
 `client_url.txt` (`start_render_service_scannet.sh` writes `127.0.0.1`, which is wrong for clients on other nodes).
 

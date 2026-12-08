@@ -1,5 +1,5 @@
 # Main method on ONE node x 8 GPUs -- the paper's own infrastructure (Table 17: nodes 1, GPUs per
-# node 8) -- here one host with 8x H200 143 GB, next to the ScanNet render service (:8813, GPUs 0-3,7).
+# node 8) -- here one host with 8x H200 143 GB, next to the ScanNet render service (:10100, examples/setup/start_render_service_scannet.sh).
 # Set VGD_EXP_ROOT, VGD_BASE_MODEL, VGD_TRAIN_JSONL / VGD_DEV_JSONL and VAGEN_PY / LF_CLI for the host.
 # Everything not set here is base.yaml = Tables 17/18.
 #
@@ -18,6 +18,6 @@ cluster:
   gpus_per_node: 8
   sft_launcher: local
 data:
-  client_url: "${VGD_CLIENT_URL:-https://localhost:8813}"
+  client_url: "${VGD_CLIENT_URL:-http://127.0.0.1:10100}"
 rl:
   gpu_memory_utilization: 0.4    # of the free memory at SGLang start (paper: 0.6 of an unstated GPU)

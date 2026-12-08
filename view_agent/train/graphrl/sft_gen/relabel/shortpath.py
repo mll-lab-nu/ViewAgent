@@ -1,7 +1,7 @@
 """Replace the movement of every demo of a relabel dataset by the planner's shortest path (path-quality ablation).
 
     python -m view_agent.train.graphrl.sft_gen.relabel.shortpath --src exps/sft/her_nemi_graph_fcur_sft_e3_k1536 \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl --out exps/sft/<name>_k1536 --name <name> --root . \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl --out exps/sft/<name>_k1536 --name <name> --root . \
         --client-url-file client_url.txt --render-token <token>
 
 Per demo (rows grouped by meta.demo_id): the trained segment starts at the first trained turn's CURRENT VIEW and ends at the

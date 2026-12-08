@@ -10,7 +10,7 @@ current view points at the frame cache the environments wrote during the rollout
 missing), target / top-down views at the dataset row's own files.
 
     python -m view_agent.train.graphrl.sft_gen._common.pool_from_rl --dump exps/rl/<run>/rollout_data \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --policy-version rl_iter1 --out exps/pools/rl_iter1.jsonl [--steps 1-71]
 """
 from __future__ import annotations

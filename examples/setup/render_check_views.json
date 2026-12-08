@@ -1,5 +1,5 @@
 {
- "note": "12 stored views (train/eval/test x 2 scenes x initial+target view) re-rendered by check_render_service.sh and compared pixel-wise with the dataset PNGs under data/viewagent15k_scannet",
+ "note": "12 stored views (train/eval/test x 2 scenes x initial+target view) re-rendered by check_render_service.sh and compared pixel-wise with the dataset PNGs under data/scannet",
  "views": [
   {
    "split": "train",

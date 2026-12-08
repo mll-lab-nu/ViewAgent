@@ -46,8 +46,10 @@
 - **[2026-05-28]** Paper on [arXiv](https://arxiv.org/abs/2605.29563).
 - **[2026-12-08]** New code release for the updated experiments (Habitat-Sim renders, horizontal-plane action space), with the
   [checkpoints](https://huggingface.co/collections/MLL-Lab/viewagent-models) and
-  [corpora and trajectories](https://huggingface.co/collections/MLL-Lab/viewagent-datasets) of section 7. The first release
-  stays in the git history (commits up to 2026-09-06).
+  [corpora and trajectories](https://huggingface.co/collections/MLL-Lab/viewagent-datasets) of section 7. The table
+  numbers cited below refer to the updated version of the paper. The code of the first release stays in the git history
+  (commits up to 2026-09-06); its checkpoints are no longer hosted, and its data is in `MLL-Lab/viewsuite` at revision
+  `03424a0a` (pass `--revision=03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1` to that release's download scripts).
 
 ## 🌟 Overview
 
@@ -144,7 +146,7 @@ bash view_agent/envs/scannet/scripts/download_data.sh client      # ScanNet task
 bash view_agent/envs/scannet/scripts/download_data.sh service     # ScanNet meshes (data/viewagent_scannet/scans), for the IVP render service
 bash view_agent/envs/ai2thor/scripts/download_data.sh client      # AI2-THOR tasks with views (data/ai2thor)
 bash view_agent/envs/habitat_gs/scripts/download_data.sh client   # Habitat-GS tasks with pre-rendered views (data/habitat_gs)
-bash scripts/download_checkpoints.sh                              # the four released checkpoints -> model/<name>/
+bash scripts/download_checkpoints.sh                              # the four released checkpoints -> models/<name>/
 ```
 
 `client` downloads a corpus with its pre-rendered views. The ScanNet and Habitat-GS views are renders of ScanNet and
@@ -182,7 +184,7 @@ data it is derived from (table above).
 | [`MLL-Lab/ViewSuite-VGD-Trajectories`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-VGD-Trajectories) | training trajectories of the ScanNet main method: the RL episodes of every round, view-graph snapshots, the distilled SFT data | - |
 | [`MLL-Lab/ViewSuite-Eval-Trajectories`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Eval-Trajectories) | per-episode test logs of the section 7 evaluations | - |
 
-Evaluate a released checkpoint: `bash examples/eval_checkpoint/run.sh model/VGD-Qwen2.5-VL-7B-ScanNet` (section 5).
+Evaluate a released checkpoint: `bash examples/eval_checkpoint/run.sh models/VGD-Qwen2.5-VL-7B-ScanNet` (section 5).
 
 ## 🖥️ 3. Render Services (IVP only)
 
@@ -192,7 +194,8 @@ HTTP service (Habitat-Sim for ScanNet), one resident scene per worker, pinned to
 ```bash
 #                                                       MAX_WORKERS GPU_IDS OMP_CAP PORT RESTART
 bash view_agent/envs/scannet/scripts/launch_service.sh  192         0,1,2,3 1       8767 86400
-echo "http://<host>:8767" > client_url.txt     # several services: ';'-separated on one line
+echo "http://<host>:8767" > client_url.txt     # training reads this file; several services: ';'-separated on one line
+export RENDER_URL=http://<host>:8767            # evaluation configs read RENDER_URL (default http://127.0.0.1:10100)
 ```
 
 The evaluation suite starts and stops the services itself (`services:` in the suite yaml).
@@ -213,7 +216,7 @@ checkpoints are served with SGLang (or vLLM) and reached through `backends.openr
 ```bash
 bash examples/eval_zero_shot/suite/run_suite.sh examples/eval_zero_shot/suite/configs/api_models.yaml                # API models, all nine tasks
 bash examples/eval_zero_shot/suite/run_suite.sh examples/eval_zero_shot/suite/configs/local_models.yaml              # open-weight checkpoints, SGLang started by the suite
-bash examples/eval_checkpoint/run.sh model/VGD-Qwen2.5-VL-7B-ScanNet [--corpus ...]                                # a released checkpoint (section 2): P2V, V2P, IVP
+bash examples/eval_checkpoint/run.sh models/VGD-Qwen2.5-VL-7B-ScanNet [--corpus ...]                                # a released checkpoint (section 2): P2V, V2P, IVP
 OPENAI_BASE_URL=http://127.0.0.1:8000/v1 \
   bash examples/eval_zero_shot/suite/models/openai_compatible.sh <served-name> scannet_ivp            # a server you already run (SGLang / vLLM)
 ```

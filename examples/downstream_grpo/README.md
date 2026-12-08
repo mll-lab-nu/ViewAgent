@@ -16,7 +16,10 @@ Qwen2.5-VL-7B-Instruct) and Ours (the ScanNet main method's final model), compar
 ```bash
 python examples/downstream_grpo/to_bf16.py exps/vgd/scannet_main_method_local/final_rl/best_hf models/scannet_main_method_local_best_hf_bf16
 B=models/Qwen2.5-VL-7B-Instruct; O=models/scannet_main_method_local_best_hf_bf16
-# MindCube: the public MindCube data.zip extracted to data/mindcube (raw/, other_all_image/; MINDCUBE_ROOT)
+# without your own run: python examples/downstream_grpo/to_bf16.py models/VGD-Qwen2.5-VL-7B-ScanNet $O  (the released checkpoint)
+# MindCube: the public MindCube data.zip -> data/mindcube (raw/, other_all_image/; MINDCUBE_ROOT)
+hf download MLL-Lab/MindCube data.zip --repo-type dataset --local-dir data/_mindcube_zip
+unzip -q data/_mindcube_zip/data.zip -d data/_mindcube_zip && mv data/_mindcube_zip/data data/mindcube
 bash examples/downstream_grpo/eval.sh pre_base $B p2v_v2p;  bash examples/downstream_grpo/eval.sh pre_ours $O p2v_v2p
 bash examples/downstream_grpo/eval.sh pre_base $B mindcube; bash examples/downstream_grpo/eval.sh pre_ours $O mindcube
 for t in p2v_v2p mindcube; do

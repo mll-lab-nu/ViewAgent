@@ -2,7 +2,7 @@
 
     python examples/build_data_scannet/threshold_calibration/sample.py \
         --dump gemini-3.1-pro=<eval dump dir> --dump gpt-5.1=<eval dump dir> \
-        --corpus data/scannet --render_url https://localhost:8813 --out <study dir>
+        --corpus data/scannet --render_url http://127.0.0.1:10100 --out <study dir>
 
 Paper App. A.4: test-split IVP rollouts of frontier models, about half passing and half failing the
 0.5 m / 30 deg criterion; each rollout's submitted pose is rendered with the evaluation renderer and
@@ -103,7 +103,7 @@ def main() -> int:
     ap.add_argument("--dump", action="append", required=True, metavar="MODEL=DIR",
                     help="a model's IVP test dump (one sub-directory per episode with metrics.json)")
     ap.add_argument("--corpus", required=True, help="corpus whose IVP test file the dumps were run on")
-    ap.add_argument("--render_url", default="https://localhost:8813")
+    ap.add_argument("--render_url", default="http://127.0.0.1:10100")
     ap.add_argument("--per_model", type=int, default=50)
     ap.add_argument("--fail_near_frac", type=float, default=0.5)
     ap.add_argument("--practice", type=int, default=4)

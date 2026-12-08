@@ -41,7 +41,7 @@ if __name__ == "__main__":
 
     raise SystemExit(run_ivp_demo(
         ScanNetIVPStructured,
-        default_jsonl="data/viewagent15k_scannet/interactive_view_planning_test.jsonl",
+        default_jsonl="data/scannet/interactive_view_planning_test.jsonl",
         default_client_url_file="client_url.txt",
         scene_label="ScanNet",
     ))

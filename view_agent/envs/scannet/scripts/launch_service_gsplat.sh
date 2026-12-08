@@ -15,7 +15,7 @@
 # camera the mesh service draws for the same K (default pinhole: K as given);
 # SCANNET_GS_BACKGROUND=r,g,b in [0, 1] behind the gaussians (default black, gsplat's default and
 # the background of the paper's released 3DGS test images; 1,1,1 is the mesh's white empty space).
-# Interpreter: GSPLAT_PY, an env with torch + gsplat (scripts/install_env.sh --gsplat);
+# Interpreter: GSPLAT_PY, an env with torch + gsplat (view_agent/envs/habitat_gs/scripts/install_env.sh builds one);
 # habitat-sim 0.3.3 cannot share an interpreter with it.
 #
 # Then point the envs at it:  echo "http://<host>:8768" > $VIEWAGENT_ROOT/client_url_scannet_gs.txt
@@ -31,7 +31,7 @@ export PORT=${4:-8768}
 RESTART_INTERVAL=${5:-10800}
 
 SCANNET_GS_ROOT=${SCANNET_GS_ROOT:-${VIEWAGENT_ROOT}/data/scannet_3dgs_mcmc}
-GSPLAT_PY=${GSPLAT_PY:-${VIEWAGENT_ROOT}/../conda_envs/viewagent-gs/bin/python}
+GSPLAT_PY=${GSPLAT_PY:-${VIEWAGENT_ROOT}/../conda_envs/habitat-gs/bin/python}
 if [ ! -x "$GSPLAT_PY" ]; then
     # Fail loudly: an interpreter without gsplat would bind the port, look healthy, and
     # only fail once a scene is requested (the renderer is imported lazily).

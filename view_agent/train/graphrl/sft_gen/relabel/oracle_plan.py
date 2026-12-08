@@ -1,6 +1,6 @@
 """Oracle-plan SFT (privileged ablation): replay the corpus planner's path (``gt_action_seq`` of every train prompt) as a demo.
 
-    python -m view_agent.train.graphrl.sft_gen.relabel.oracle_plan --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+    python -m view_agent.train.graphrl.sft_gen.relabel.oracle_plan --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --system-file exps/sft/_system_graphrl.txt --out exps/sft/oracle_answer_sft_e3 --name oracle_answer_sft_e3 --root . \
         --client-url-file client_url.txt --render-token <token>
 
@@ -55,7 +55,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--root", default=".")
-    ap.add_argument("--data-dir", default="data/viewagent15k_scannet", help="dataset image root (relative to --root)")
+    ap.add_argument("--data-dir", default="data/scannet", help="dataset image root (relative to --root)")
     ap.add_argument("--chunk", type=int, default=4)
     ap.add_argument("--max-turns", type=int, default=10)
     ap.add_argument("--client-url-file", default=None)

@@ -12,6 +12,8 @@
 # The corpus (MLL-Lab/ViewSuite-AI2-THOR, with its views) ends up in $VIEWAGENT_ROOT/data/ai2thor (the default
 # AI2THOR_CORPUS): a link to the downloaded package's corpus/ folder.
 set -euo pipefail
+_ENV_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show-toplevel 2>/dev/null || echo "${VIEWAGENT_ROOT:-.}")/.env"
+[ -f "$_ENV_FILE" ] && source "$_ENV_FILE"
 : "${VIEWAGENT_ROOT:?set VIEWAGENT_ROOT to the repo root, e.g. export VIEWAGENT_ROOT=/path/to/ViewAgent}"
 PY="${PY:-python}"
 WHAT="${1:-client}"

@@ -43,7 +43,7 @@ give an agreement figure as well.
 STUDY=<new study dir>
 python examples/build_data_scannet/threshold_calibration/sample.py \
   --dump gemini-3.1-pro=<Gemini IVP test dump> --dump gpt-5.1=<GPT-5.1 IVP test dump> \
-  --corpus data/scannet --render_url https://localhost:8813 --out $STUDY
+  --corpus data/scannet --render_url http://127.0.0.1:10100 --out $STUDY
 python examples/build_data_scannet/threshold_calibration/build_page.py $STUDY
 # send $STUDY/annotate.html to each annotator; collect the downloaded same_place_<id>_<time>.json files
 python examples/build_data_scannet/threshold_calibration/analyze.py $STUDY same_place_*.json

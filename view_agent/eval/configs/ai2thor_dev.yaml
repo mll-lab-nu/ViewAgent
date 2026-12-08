@@ -49,7 +49,7 @@ envs:
     config:
       protocol: paper
       jsonl_path: ${corpus}/interactive_view_planning_dev.jsonl
-      client_url: ${oc.env:AI2THOR_RENDER_URL,http://127.0.0.1:8822}
+      client_url: ${oc.env:AI2THOR_RENDER_URL,http://127.0.0.1:8823}
 
 experiment:
   dump_dir: ${fileroot}/exps/eval/${eval_tag}/ai2thor_dev

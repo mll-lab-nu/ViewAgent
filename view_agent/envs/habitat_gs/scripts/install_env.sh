@@ -6,8 +6,13 @@
 # view_agent/envs/habitat_gs/vendor/habitat-gs, has to be built from source, and cannot
 # share an interpreter with habitat-sim 0.3.3, so it gets its own conda env into which it
 # is installed editable (`pip install -e .`), together with view_agent[service].
+# The same env also gets torch 2.11.0 (CUDA 12.8) and gsplat 1.5.3, the renderer of the
+# released Habitat-GS views (render service backend `habitat_gs_splat`, and the dataset's
+# render/render_images.py); the paper's views were rendered with exactly these versions.
 #
 #   bash install_env.sh                    # env name: habitat-gs (HABITAT_GS_ENV overrides)
+#
+# The env serves as both HABITAT_GS_PY and GSPLAT_PY (.env.example).
 #
 # Build prerequisites (Ubuntu):
 #   apt-get install -y --no-install-recommends libjpeg-dev libglm-dev libgl1-mesa-glx \
@@ -58,14 +63,18 @@ conda run -n "$ENV_NAME" python -m pip install -r /tmp/habitat_gs_requirements.t
     CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}" \
     conda run -n "$ENV_NAME" python -m pip install -e . --no-build-isolation )
 conda run -n "$ENV_NAME" python -m pip install -e "$REPO_ROOT[service]"
+# gsplat compiles its CUDA kernels against the installed torch (hence --no-build-isolation);
+# the toolkit on PATH must be CUDA 12.8 or newer for torch's cu128 build.
+conda run -n "$ENV_NAME" python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+conda run -n "$ENV_NAME" python -m pip install --no-build-isolation gsplat==1.5.3
 
 conda run -n "$ENV_NAME" python - <<'PY'
 import importlib, sys
-for m in ["view_agent.envs", "habitat_sim", "fastapi", "uvicorn", "httpx", "fire"]:
+for m in ["view_agent.envs", "habitat_sim", "torch", "gsplat", "fastapi", "uvicorn", "httpx", "fire"]:
     try:
         mod = importlib.import_module(m); print(f"  OK   {m:<18} {getattr(mod, '__version__', '')}")
     except Exception as e:
         print(f"  FAIL {m:<18} {type(e).__name__}: {e}"); sys.exit(1)
 PY
 echo "habitat_gs interpreter: $(conda run -n "$ENV_NAME" python -c 'import sys; print(sys.executable)')"
-echo "put it in .env:  export HABITAT_GS_PY=<that path>"
+echo "put it in .env:  export HABITAT_GS_PY=<that path> GSPLAT_PY=<that path>"

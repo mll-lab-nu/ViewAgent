@@ -29,13 +29,13 @@ keeping all original ``image_path`` values valid.
 Examples::
 
     python -m view_agent.envs.scannet._common.data_processing.regen_viewsuite_habitat \
-      --stage base --client-url http://127.0.0.1:8813
+      --stage base --client-url http://127.0.0.1:10100
 
     python -m view_agent.envs.scannet._common.data_processing.regen_viewsuite_habitat \
-      --stage p2v --client-url http://127.0.0.1:8813
+      --stage p2v --client-url http://127.0.0.1:10100
 
     python -m view_agent.envs.scannet._common.data_processing.regen_viewsuite_habitat \
-      --stage v2p --client-url http://127.0.0.1:8813
+      --stage v2p --client-url http://127.0.0.1:10100
 
 The process is safe to re-run: valid cached PNGs and existing hard links are reused.
 """
@@ -952,7 +952,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--base-out", default=str(base))
     parser.add_argument("--p2v-out", default=str(p2v))
     parser.add_argument("--v2p-out", default=str(v2p))
-    parser.add_argument("--client-url", default="http://127.0.0.1:8813")
+    parser.add_argument("--client-url", default="http://127.0.0.1:10100")
     parser.add_argument(
         "--renderer-appearance",
         choices=("baked", "legacy_lit", "raw_unlit"),

@@ -1,7 +1,7 @@
 """GRAIL contrastive perception rows: one on-policy state x several targets, so only the TARGET VIEW explains the label.
 
     python -m view_agent.train.graphrl.sft_gen.relabel.grail_contrastive --pools <train pools...> \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl --states 6000 --k 4 \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl --states 6000 --k 4 \
         --out exps/sft/<dir> --name <name> --mix-with <grail demo dataset dir> --demo-repeats 3 --root . --path-remap ...
 
 Why: a GRAIL model trained on one target per state predicted the relative pose from the current view / top-down (the probe

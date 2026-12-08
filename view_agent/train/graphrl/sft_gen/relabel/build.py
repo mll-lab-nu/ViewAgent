@@ -3,7 +3,7 @@
     python -m view_agent.train.graphrl.sft_gen.relabel.build \
         --pools exps/rl/graph_near_miss_epoch_1/pool_cache.jsonl exps/rl/scene_near_miss_epoch_2/pool.jsonl \
                 exps/rl/graph_nemi_rl_e3/pool.jsonl \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --k-reach 1024 --k-near 512 --out exps/sft/her_nemi_graph_sft_e3_k1536 --name her_nemi_graph_sft_e3 \
         [--no-graph] [--rewrite-url http://127.0.0.1:8311/v1 --rewrite-model base] --root .
 

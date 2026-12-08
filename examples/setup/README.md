@@ -22,13 +22,14 @@ stack), `HABITAT_PY` (render env), `WANDB_API_KEY` (optional), `OPENROUTER_API_K
 ## 2. Data and models
 
 ```bash
-bash scripts/download_all.sh scannet          # the released tasks + ScanNet meshes (data/viewagent_scannet/scans)
+bash scripts/download_all.sh scannet          # the released corpus with its views (data/scannet) + ScanNet meshes (data/viewagent_scannet/scans)
 bash examples/setup/download_models.sh     # Qwen2.5-VL-7B-Instruct -> models/ (the default VGD_BASE_MODEL)
 ```
 
-The corpora are built, not downloaded: `examples/build_data_scannet` (ScanNet), `build_data_ai2thor`,
-`build_data_habitat_gs`. Default locations: `data/scannet` (`SCANNET_CORPUS`), `data/ai2thor` (`AI2THOR_CORPUS`),
-`data/habitat_gs` (`HABITAT_GS_CORPUS`).
+The released corpora are downloaded by `view_agent/envs/<corpus>/scripts/download_data.sh client` (`download_all.sh`
+runs it); `examples/build_data_scannet`, `build_data_ai2thor` and `build_data_habitat_gs` rebuild them from scratch.
+Default locations: `data/scannet` (`SCANNET_CORPUS`), `data/ai2thor` (`AI2THOR_CORPUS`), `data/habitat_gs`
+(`HABITAT_GS_CORPUS`).
 
 ## 3. Render services (IVP only)
 

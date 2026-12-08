@@ -2,7 +2,7 @@
 
     python -m view_agent.train.graphrl.sft_gen._common.pool_from_eval \
         --dump exps/collect/d0_scannet_half_pass8/scannet \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --policy-version d0 --out exps/pools/d0_scannet.jsonl
 
 One rollout folder = one episode: ``metrics.json`` carries the per-turn ``infos`` (the

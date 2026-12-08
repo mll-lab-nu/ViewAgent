@@ -1,7 +1,7 @@
 """The HER-final baseline datasets (user spec, 2026-09-21), written for LLaMA-Factory.
 
     python -m view_agent.train.graphrl.sft_gen.hindsight.build --pool exps/pools/d0_scannet_half_pass8.jsonl \
-        --jsonl data/viewagent15k_scannet/interactive_view_planning_train.jsonl \
+        --jsonl data/scannet/interactive_view_planning_train.jsonl \
         --k 1024 --out exps/sft/her_final [--filter-goal]
 
 One demonstration per sampled episode, taken from the episode's LAST two turns:
