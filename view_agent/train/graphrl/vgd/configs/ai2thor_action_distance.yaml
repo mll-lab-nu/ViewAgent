@@ -1,0 +1,16 @@
+# EXTENSION BEYOND THE PAPER (not a paper recipe): the AI2-THOR main method of
+# ai2thor_main_method.yaml, unchanged (3 x (PPO 60 steps -> persistent view graph -> distillation
+# SFT 3 epochs), no final RL), plus two auxiliary SFT tasks related to Path-to-View without being
+# P2V: action distance and its MCQ (sft_data.generate_action_dist). Each takes an exactly replaying
+# training-graph path, shows the initial view, the top-down reference and the path's action
+# sequence in the P2V test prompt's wording, then a candidate view of the same scene, and asks for
+# the unified view distance between the view the actions reach and the candidate. No P2V/V2P rows,
+# corpora or dev/test scenes are used. Everything not set here is ai2thor_main_method.yaml.
+inherit: ai2thor_main_method.yaml
+experiment: {name: ai2thor_action_distance}
+distill:
+  generators: [planning, view_diff, view_diff_mcq, action_dist, action_dist_mcq]
+  # 15 / scene like view_diff; paths of 2-5 edges, per_scene x oversample candidates before the
+  # exactness filter; label bins [0,1) [1,2) [2,3) [3,5] (d = 0 never); think follows distill.think
+  action_dist:     {min_len: 2, max_len: 5, per_scene: 15, oversample: 5, bins: [0, 1, 2, 3, 5]}
+  action_dist_mcq: {min_len: 2, max_len: 5, per_scene: 15, oversample: 5, bins: [0, 1, 2, 3, 5]}

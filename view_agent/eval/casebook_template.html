@@ -1,0 +1,242 @@
+<title>ViewSuite Casebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root {
+  --ground: #f5f7f6; --panel: #ffffff; --ink: #141a17; --muted: #59625c; --rule: #d6dcd8;
+  --accent: #0e6b63; --accent-soft: #dcefec; --good: #2e7d4f; --good-soft: #e1f1e7;
+  --bad: #b4322a; --bad-soft: #f8e3e1; --warn: #8a5a00; --warn-soft: #f6ecd6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #111513; --panel: #181d1a; --ink: #e6ebe8; --muted: #9aa49d; --rule: #2b322e;
+    --accent: #5fbdb2; --accent-soft: #173330; --good: #6cc48f; --good-soft: #17301f;
+    --bad: #ee7f75; --bad-soft: #3a1d1a; --warn: #e0b35a; --warn-soft: #33290f;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #111513; --panel: #181d1a; --ink: #e6ebe8; --muted: #9aa49d; --rule: #2b322e;
+  --accent: #5fbdb2; --accent-soft: #173330; --good: #6cc48f; --good-soft: #17301f;
+  --bad: #ee7f75; --bad-soft: #3a1d1a; --warn: #e0b35a; --warn-soft: #33290f;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.5; }
+.page { max-width: 1240px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.005em; }
+h1 { font-size: 30px; line-height: 1.15; }
+h2 { font-size: 21px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.lede { color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted); }
+section { display: grid; gap: 14px; }
+.scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-family: var(--display); font-weight: 500; font-size: 13px; color: var(--muted); background: var(--panel); position: sticky; top: 0; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+tr:last-child td { border-bottom: 0; }
+.bar { display: inline-block; height: 8px; border-radius: 2px; background: var(--accent); vertical-align: middle; margin-left: 6px; opacity: 0.55; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.seg button { font: 500 13px var(--display); color: var(--muted); background: transparent; border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.case { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 14px; }
+.case-head { display: grid; grid-template-columns: auto auto 1fr; gap: 16px; align-items: start; }
+.case-head figure { margin: 0; display: grid; gap: 4px; }
+.case-head img { width: 170px; height: 170px; object-fit: cover; border-radius: 4px; display: block; }
+figcaption { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.facts { display: grid; gap: 6px; align-content: start; }
+.facts dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0; }
+.facts dt { color: var(--muted); font-size: 12px; }
+.facts dd { margin: 0; font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.traj { border-top: 1px solid var(--rule); padding-top: 10px; display: grid; gap: 8px; }
+.traj-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.traj-head h3 { font-size: 15px; }
+.chip { font: 500 11px var(--mono); padding: 2px 7px; border-radius: 999px; letter-spacing: 0.02em; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.note { background: var(--warn-soft); color: var(--warn); }
+.strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.turn { flex: 0 0 132px; display: grid; gap: 4px; align-content: start; }
+.turn img { width: 132px; height: 132px; object-fit: cover; border-radius: 4px; display: block; border: 2px solid transparent; }
+.turn.inside img { border-color: var(--good); }
+.turn .t { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+.turn .a { font-family: var(--mono); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.turn details { font-size: 11px; color: var(--muted); }
+.turn summary { cursor: pointer; font-family: var(--mono); }
+.dist { display: block; width: 100%; height: 40px; }
+.mcq { display: grid; gap: 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; }
+.mcq-imgs { display: flex; flex-wrap: wrap; gap: 8px; }
+.mcq-imgs figure { margin: 0; display: grid; gap: 3px; }
+.mcq-imgs img { width: 150px; height: 150px; object-fit: cover; border-radius: 4px; display: block; border: 2px solid transparent; }
+.mcq-imgs figure.gt img { border-color: var(--good); }
+.opts { display: grid; gap: 4px; font-family: var(--mono); font-size: 12px; }
+.opts .gt { color: var(--good); }
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.answers > div { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; display: grid; gap: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--good); }
+@media (max-width: 720px) {
+  .case-head { grid-template-columns: 1fr 1fr; }
+  .case-head .facts { grid-column: 1 / -1; }
+  .case-head img { width: 100%; height: auto; aspect-ratio: 1; max-width: 100%; }
+  h1 { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="page">
+  <header>
+    <div class="eyebrow">Interactive view planning · qualitative review</div>
+    <h1>ViewSuite casebook</h1>
+    <p class="lede">How frontier VLMs move through a scene when asked to find where a target view was taken. Every trajectory below is a real test episode (B = 10 turns); a green frame marks a camera within the success threshold of the target (one translation step, 30°).</p>
+  </header>
+
+  <section id="taxonomy">
+    <h2>Why IVP episodes fail</h2>
+    <p class="lede">Share of each model's failed episodes by what the trajectory shows, computed from per-turn camera poses. Categories are exclusive, checked in column order.</p>
+    <div class="controls"><div class="seg" id="tax-corpus" role="group" aria-label="Corpus"></div></div>
+    <div class="scroll"><table id="tax-table"></table></div>
+  </section>
+
+  <section id="cases">
+    <h2>Trajectory cases</h2>
+    <p class="lede">Four questions per corpus, picked by rule: one solved by walking to the target, one solved without ever standing there, one where Gemini saw the target and still submitted a wrong pose, and one every model failed.</p>
+    <div class="controls"><div class="seg" id="case-corpus" role="group" aria-label="Corpus"></div></div>
+    <div class="legend"><span>camera within the success threshold</span></div>
+    <div id="case-list" style="display:grid;gap:18px"></div>
+  </section>
+
+  <section id="mcq">
+    <h2>Multiple-choice examples</h2>
+    <p class="lede">One Path-to-View and one View-to-Path question per corpus where Gemini answered correctly and GPT did not. Options are other questions' ground-truth plans replayed from this question's initial view.</p>
+    <div class="controls"><div class="seg" id="mcq-corpus" role="group" aria-label="Corpus"></div></div>
+    <div id="mcq-list" style="display:grid;gap:18px"></div>
+  </section>
+</div>
+
+<script>
+const DATA = /*__CASEBOOK_DATA__*/null;
+const IMG = DATA.images;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fmt = (x, d = 2) => x == null ? "–" : Number(x).toFixed(d);
+const store = {
+  get(k, dflt) { try { return localStorage.getItem(k) || dflt; } catch (e) { return dflt; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+function segmented(el, key, onChange) {
+  const corpora = Object.keys(DATA.corpora);
+  let current = store.get(key, corpora[0]);
+  if (!corpora.includes(current)) current = corpora[0];
+  el.innerHTML = corpora.map(c => `<button type="button" data-c="${c}" aria-pressed="${c === current}">${esc(DATA.corpora[c])}</button>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    current = b.dataset.c; store.set(key, current);
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.c === current));
+    onChange(current);
+  });
+  onChange(current);
+}
+
+function renderTaxonomy(corpus) {
+  const rows = Object.entries(DATA.taxonomy).filter(([k]) => k.split("|")[1] === corpus);
+  const head = `<tr><th>Model</th><th>Episodes</th><th>Failed</th>${DATA.cats.map(c => `<th>${esc(DATA.cat_label[c])}</th>`).join("")}<th>Looping</th></tr>`;
+  const body = rows.map(([k, t]) => {
+    const n = t.n_fail || 1;
+    const cells = DATA.cats.map(c => {
+      const v = 100 * (t.counts[c] || 0) / n;
+      return `<td>${v.toFixed(0)}%<span class="bar" style="width:${(v * 0.5).toFixed(1)}px"></span></td>`;
+    }).join("");
+    return `<tr><td>${esc(k.split("|")[0])}</td><td>${t.n}</td><td>${t.n_fail}</td>${cells}<td>${(100 * t.looping / n).toFixed(0)}%</td></tr>`;
+  }).join("");
+  document.getElementById("tax-table").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+
+function sparkline(turns) {
+  const ds = turns.map(t => t.d).filter(d => d != null);
+  if (ds.length < 2) return "";
+  const w = 132 * turns.length + 8 * (turns.length - 1), h = 40, max = Math.max(3, ...ds);
+  const x = i => 66 + i * 140, y = d => 6 + (h - 12) * (1 - d / max);
+  const thr = Math.SQRT2;   // one step and 30 degrees at once
+  const pts = turns.map((t, i) => t.d == null ? null : `${x(i)},${y(t.d)}`).filter(Boolean).join(" ");
+  const dots = turns.map((t, i) => t.d == null ? "" :
+    `<circle cx="${x(i)}" cy="${y(t.d)}" r="4" fill="${t.inside ? "var(--good)" : "var(--panel)"}" stroke="var(--accent)" stroke-width="2"><title>turn ${i + 1}: view distance ${t.d.toFixed(2)}</title></circle>`).join("");
+  return `<svg class="dist" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:${w}px" role="img" aria-label="View distance to target per turn">
+    <line x1="0" x2="${w}" y1="${y(thr)}" y2="${y(thr)}" stroke="var(--rule)" stroke-dasharray="3 3"/>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>${dots}</svg>`;
+}
+
+function renderCases(corpus) {
+  const list = DATA.cases.filter(c => c.corpus === corpus);
+  document.getElementById("case-list").innerHTML = list.map(c => {
+    const trajs = c.trajectories.map(t => {
+      const last = t.turns[t.turns.length - 1] || {};
+      const status = t.success ? `<span class="chip good">success</span>` : `<span class="chip bad">failed</span>`;
+      const cat = t.success ? (t.category === "inferred" ? `<span class="chip note">never stood at the target</span>` : "")
+                            : `<span class="chip note">${esc(DATA.cat_label[t.category] || t.category)}</span>`;
+      const err = t.pos_err != null ? `<span class="mono muted">submitted error ${fmt(t.pos_err)} m · ${fmt(t.ang_err, 0)}°</span>` : `<span class="mono muted">no submission</span>`;
+      const turns = t.turns.map((u, i) => `
+        <div class="turn ${u.inside ? "inside" : ""}">
+          ${u.img ? `<img src="${IMG[u.img]}" alt="${esc(t.model)} view at turn ${i + 1}" loading="lazy">` : ""}
+          <div class="t"><span>turn ${i + 1}</span><span>d ${fmt(u.d, 1)}</span></div>
+          <div class="a">${esc(u.answer)}</div>
+          ${u.think ? `<details><summary>reasoning</summary>${esc(u.think)}</details>` : ""}
+        </div>`).join("");
+      return `<div class="traj"><div class="traj-head"><h3>${esc(t.model)}</h3>${status}${cat}${t.loops ? `<span class="chip note">revisits a camera 3+ times</span>` : ""}${err}</div>
+        <div class="strip"><div style="display:grid;gap:6px">${sparkline(t.turns)}<div style="display:flex;gap:8px">${turns}</div></div></div></div>`;
+    }).join("");
+    return `<article class="case">
+      <div class="eyebrow">${esc(c.label)}</div>
+      <div class="case-head">
+        <figure><img src="${IMG[c.target]}" alt="Target view"><figcaption>target view</figcaption></figure>
+        <figure><img src="${IMG[c.topdown]}" alt="Top-down reference"><figcaption>top-down reference</figcaption></figure>
+        <div class="facts"><h3>${esc(c.sample_id)}</h3><dl>
+          <dt>view distance d</dt><dd>${fmt(c.d)} (${c.d < 3 ? "Short" : "Long"})</dd>
+          <dt>position / rotation</dt><dd>${fmt(c.pos_steps, 1)} steps · ${fmt(c.rot, 0)}°</dd>
+          <dt>translation step</dt><dd>${fmt(c.step)} m</dd>
+          <dt>reference plan</dt><dd>${esc((c.gt_actions || []).join(", "))}</dd>
+        </dl><p class="muted" style="font-size:12px">The line above each strip is the view distance to the target per turn; the dashed rule is one step plus 30°.</p></div>
+      </div>${trajs}</article>`;
+  }).join("") || `<p class="muted">No case matched the selection rules for this corpus.</p>`;
+}
+
+function renderMcq(corpus) {
+  const list = DATA.mcq.filter(c => c.corpus === corpus);
+  document.getElementById("mcq-list").innerHTML = list.map(c => {
+    const letters = ["A", "B", "C", "D"];
+    let figs, opts = "";
+    if (c.task === "p2v") {
+      figs = [`<figure><img src="${IMG[c.images[0]]}" alt="Initial view"><figcaption>initial view</figcaption></figure>`,
+              `<figure><img src="${IMG[c.images[1]]}" alt="Top-down"><figcaption>top-down</figcaption></figure>`]
+        .concat(c.images.slice(2).map((id, k) => `<figure class="${letters[k] === c.gt ? "gt" : ""}"><img src="${IMG[id]}" alt="Option ${letters[k]}"><figcaption>option ${letters[k]}${letters[k] === c.gt ? " · correct" : ""}</figcaption></figure>`)).join("");
+      opts = `<div class="opts"><div>actions: ${esc((c.gt_actions || []).join(", "))}</div></div>`;
+    } else {
+      figs = [["initial view", 0], ["top-down", 1], ["target view", 2]].map(([l, k]) => `<figure><img src="${IMG[c.images[k]]}" alt="${l}"><figcaption>${l}</figcaption></figure>`).join("");
+      opts = `<div class="opts">${letters.map(L => `<div class="${L === c.gt ? "gt" : ""}">${L}. ${esc(((c.options || {})[L] || []).join(", "))}${L === c.gt ? "  ← correct" : ""}</div>`).join("")}</div>`;
+    }
+    const answers = DATA.models.map(m => {
+      const a = c.answers[m];
+      return `<div><div class="traj-head"><h3>${esc(m)}</h3>${a.success ? `<span class="chip good">correct</span>` : `<span class="chip bad">wrong</span>`}</div>
+        <div class="mono">answer: ${esc(a.answer)}</div>${a.think ? `<details><summary class="mono">reasoning</summary><span class="muted">${esc(a.think)}</span></details>` : ""}</div>`;
+    }).join("");
+    return `<article class="mcq"><div class="eyebrow">${c.task === "p2v" ? "Path-to-View" : "View-to-Path"} · ${esc(DATA.corpora[c.corpus])}</div>
+      <div class="traj-head"><h3>${esc(c.sample_id)}</h3><span class="mono muted">view distance ${fmt(c.d)}</span></div>
+      <div class="mcq-imgs">${figs}</div>${opts}<div class="answers">${answers}</div></article>`;
+  }).join("") || `<p class="muted">No example matched for this corpus.</p>`;
+}
+
+segmented(document.getElementById("tax-corpus"), "casebook.tax", renderTaxonomy);
+segmented(document.getElementById("case-corpus"), "casebook.cases", renderCases);
+segmented(document.getElementById("mcq-corpus"), "casebook.mcq", renderMcq);
+</script>

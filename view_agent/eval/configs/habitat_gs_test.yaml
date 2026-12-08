@@ -1,0 +1,65 @@
+# P2V, V2P and IVP on the Habitat-GS test split under the paper's protocol (App. F.2 / Table 32).
+#
+#   python -m view_agent.eval --config view_agent/eval/configs/habitat_gs_test.yaml \
+#       corpus=<Habitat-GS corpus root>
+#
+# Same protocol as scannet_test.yaml (the default action space, 256 px, <= 4 actions a turn, 10 turns
+# including the answer, reward 1[success] + 0.1 format) with the Habitat-GS differences of the paper:
+# the translation step is per scene (meta.step_translation_m, quoted in the prompt) and the success
+# tolerance follows it (tol_scale_with_step: 1 step and 30 deg, inclusive) -- the rule of the code
+# that produced the paper's Habitat-GS split (commit c0bda36). paper itself defaults
+# tol_scale_with_step to false, so it is set here explicitly.
+#
+# n_envs / seed must equal the test row count N (the env reads row seed % N). 198 is the paper's
+# test size; the launcher overrides them from the jsonl line counts. IVP renders come from the
+# Habitat-GS gsplat service (view_agent/envs/habitat_gs/_common/service/splat_service.py).
+# S / L for this corpus is by ground-truth path length (<= 5 / >= 6 actions):
+#   python -m view_agent.eval.paper_table_habitat_gs <dump_dir>
+defaults:
+  - _base
+
+corpus: ${oc.env:HABITAT_GS_CORPUS,${fileroot}/data/habitat_gs}
+
+envs:
+  - name: HabitatGSP2V
+    n_envs: 198
+    tag_id: habitat_gs_p2v
+    seed: [1, 198, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/path_to_view_test.jsonl
+      image_size: [256, 256]
+      format: action_legacy
+      is_snap_every_step: false
+
+  - name: HabitatGSV2P
+    n_envs: 198
+    tag_id: habitat_gs_v2p
+    seed: [1, 198, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/view_to_path_test.jsonl
+      image_size: [256, 256]
+      format: action_legacy
+      is_snap_every_step: false
+
+  - name: HabitatGSIVP
+    n_envs: 198
+    tag_id: habitat_gs_ivp
+    seed: [1, 198, 1]
+    split: test
+    max_turns: 10
+    harness: concat
+    config:
+      protocol: paper
+      tol_scale_with_step: true
+      jsonl_path: ${corpus}/interactive_view_planning_test.jsonl
+      client_url: ${oc.env:HABITAT_GS_RENDER_URL,http://127.0.0.1:8814}
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/habitat_gs_test
+  default_max_turns: 10

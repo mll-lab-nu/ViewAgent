@@ -1,0 +1,11 @@
+# Ablation (Table 3 "Random-graph") as the paper code ran it:
+#   - 300 FRESH random-policy episodes per round (random_collect seed + round), 1-3 uniform
+#     actions per turn (the paper code's random policy), then answer at the final pose;
+#   - a SEPARATE graph per round (distill.accumulate: false -> graph_iter<k>/, built from that
+#     round's episodes only), the planning / auxiliary samples drawn from it.
+inherit: base.yaml
+experiment: {name: scannet_random_graph}
+variant: random_graph
+distill:
+  accumulate: false
+  random_collect: {episodes_per_iter: 300, min_actions: 1, max_actions: 3}

@@ -1,0 +1,58 @@
+# P2V, V2P and IVP on the ScanNet test split under the paper's protocol.
+#
+#   python -m view_agent.eval --config view_agent/eval/configs/scannet_test.yaml
+#
+# n_envs / seed must equal the test row count N (the env reads row seed % N, and seed
+# [1, N, 1] with n_envs = N visits every row once); 530 is the paper's test size. The
+# launcher (examples/eval_zero_shot/run_base_model.sh) sets them from the jsonl
+# line counts and takes LIMIT=k for a smoke run (envs.i.n_envs=k: k random rows).
+#
+# IVP reports `success` (submitted pose, the default metric) and, in every episode's last
+# info, `success_no_submit` (any observed pose within threshold, App. B.4) from the SAME
+# rollouts; `python -m view_agent.eval.paper_table <dump_dir>` prints both with Short (d < 3)
+# / Long / All. No-Snap needs its own rollouts: scannet_ivp_nosnap.yaml.
+defaults:
+  - _base
+
+envs:
+  - name: ScanNetP2V
+    n_envs: 530
+    tag_id: scannet_p2v
+    seed: [1, 530, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/path_to_view_test.jsonl
+      image_size: [256, 256]
+      format: action_legacy          # App. A.6: <think>...</think><action>answer(x)</action>, think optional
+      is_snap_every_step: false      # prompt only: the paper's full P2V/V2P prompt has no rounding note
+
+  - name: ScanNetV2P
+    n_envs: 530
+    tag_id: scannet_v2p
+    seed: [1, 530, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/view_to_path_test.jsonl
+      image_size: [256, 256]
+      format: action_legacy
+      is_snap_every_step: false
+
+  - name: ScanNetIVP
+    n_envs: 530
+    tag_id: scannet_ivp
+    seed: [1, 530, 1]
+    split: test
+    max_turns: 10                    # runner budget = the env's (10 turns including the answer)
+    harness: concat                  # one growing conversation: the ViewAgent/paper protocol
+    config:
+      protocol: paper               # see view_agent/envs/_common/ivp_paper.py: PAPER_PROTOCOL
+      jsonl_path: ${corpus}/interactive_view_planning_test.jsonl
+      client_url: ${oc.env:RENDER_URL,https://localhost:8813}   # needs RENDER_TLS_NO_VERIFY=1 for the self-signed cert
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet_test
+  default_max_turns: 10

@@ -1,0 +1,37 @@
+# The API models and settings of our frontier rows (ScanNet, paper Table 2), in the suite manifest layout.
+# They run through run_api.sh (same directory) with evaluation_config, not through suite.py, whose configs are the
+# released task sets (view_agent/eval/configs/suite/); results_root is relative to the repo root.
+#   OPENROUTER_API_KEY=... bash examples/eval_zero_shot/run_api.sh scannet <model>      # chat_config below per model
+name: frontier
+mode: api
+evaluation_config: view_agent/eval/configs/scannet_api_test.yaml
+results_root: exps/eval/frontier
+tasks: [scannet_p2v, scannet_v2p, scannet_ivp]
+limit: null
+services: null
+
+run:
+  max_jobs: 24
+  max_concurrency: 24
+  repair: false
+  models_in_parallel: false
+
+overrides: []
+
+models:
+  - model: google/gemini-3.1-pro-preview
+    tag: gemini-3.1-pro
+    chat_config: {temperature: 0.0, top_p: 1.0}
+  - model: openai/gpt-5.1
+    tag: gpt-5.1
+    chat_config: {temperature: null, top_p: null}
+
+budget:
+  maximum_projected_usd: 600
+  smoke_per_task: 5
+  over_budget_ivp_subset: 100
+  # The endpoint returns tokens, not billed USD. Conservative public-price proxy,
+  # without cache discounts; Gemini switches to 4/18 above 200k input tokens.
+  proxy_usd_per_million:
+    google/gemini-3.1-pro-preview: {input: 2.0, output_including_reasoning: 12.0}
+    openai/gpt-5.1: {input: 1.25, output_including_reasoning: 10.0}

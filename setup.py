@@ -1,51 +1,46 @@
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
 
-# Define extras here so we can derive "all" programmatically
+# Optional dependency groups. `service` is what a render-service host needs on top of the
+# core; `ai2thor` adds the simulator for that corpus's service; `eval` is the standalone
+# evaluation harness.
 extras = {
-    # Evaluation pipeline (single-backend runner + adapters)
+    "service": [
+        "fastapi",
+        "uvicorn<=0.40.0",
+        "python-multipart",
+        "httpx>=0.27",
+        "httpcore",
+        "opencv-python-headless>=4.8,<5",  # 5.x needs numpy 2; habitat-sim needs numpy 1
+        "tenacity",
+    ],
+    "ai2thor": ["ai2thor"],
     "eval": [
-        # Orchestration / config
         "hydra-core>=1.3.2,<1.4",
         "omegaconf>=2.3,<2.4",
-
-        # OpenAI-compatible clients (OpenAI/Azure/Together/vLLM/sglang all reuse this SDK)
-        "openai>=1.40.0,<2",
-
-        # Closed-source providers
-        "anthropic>=0.34.0,<1",          # Claude (AsyncAnthropic)
-        "google-generativeai>=0.7.2,<1", # Gemini
-
-        # Vision utilities for PIL <-> PNG data URLs
-        "Pillow>=10.0.0,<12",
+        "httpx>=0.27",
+        "fastapi",          # view_agent.envs._common.service.balancer (public port -> replicas)
+        "uvicorn<=0.40.0",
     ],
-
-    # You can add more extras later, e.g., "dev": [...], "render": [...]
+    "dev": ["pytest"],
 }
-
-# "all" aggregates every extra listed above (unique + sorted)
 extras["all"] = sorted({pkg for group in extras.values() for pkg in group})
 
 setup(
-    name="view_suite",
-    version="0.1.0",
-    packages=find_packages(),
-    python_requires=">=3.10",
+    name="view_agent",
+    version="0.2.0",
+    description="ViewAgent: view-planning environments (ScanNet, AI2-THOR, Habitat-GS) on top of VAGEN",
+    packages=find_packages(include=["view_agent", "view_agent.*"]),
+    # 3.9 for the render-service hosts (habitat-sim conda builds are py3.9); the environments
+    # themselves use 3.10 syntax and run under the training / evaluation interpreter.
+    python_requires=">=3.9",
     install_requires=[
-        # Core runtime deps for your package (keep your originals)
         "numpy",
+        "scipy",
+        "Pillow>=10.0.0",
+        "pyyaml",
         "requests",
-        "open3d==0.19.0",
-        "uvicorn<=0.40.0",
-        "fastapi",
-        "websockets==15.0.1",
         "fire",
-        "huggingface-hub",
-        "opencv-python-headless>=4.8",
-        "tenacity",
-        "gym-sokoban",
-        "python-multipart",
-        "ai2thor",
-        "ray"
+        "huggingface-hub>=0.34.0,<2",   # requirements/train_stack.lock.txt pins 1.x
     ],
     extras_require=extras,
 )

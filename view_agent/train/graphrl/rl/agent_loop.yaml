@@ -1,0 +1,5 @@
+# verl's agent-loop registry entry for GraphRL runs (read via
+# actor_rollout_ref.rollout.agent.agent_loop_config_path, which
+# view_agent.train.graphrl.rl.main points here). The dataset emits agent_name "gym_agent".
+- name: gym_agent
+  _target_: view_agent.train.graphrl.rl.agent_loop.GraphRLGymLoop

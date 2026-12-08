@@ -1,0 +1,67 @@
+{
+ "name": "mindcube",
+ "unit": "image_group",
+ "seed": 0,
+ "target_rows": 500,
+ "heldout_units": [
+  "other_all_image/among/ball_000",
+  "other_all_image/among/ball_082",
+  "other_all_image/among/ball_207",
+  "other_all_image/among/ball_272",
+  "other_all_image/among/ball_359",
+  "other_all_image/among/ball_398",
+  "other_all_image/among/ball_399",
+  "other_all_image/among/ball_404",
+  "other_all_image/among/ball_452",
+  "other_all_image/among/ball_462",
+  "other_all_image/among/ball_479",
+  "other_all_image/among/ball_496",
+  "other_all_image/among/ball_510",
+  "other_all_image/among/ball_512",
+  "other_all_image/among/ball_513",
+  "other_all_image/among/ball_531",
+  "other_all_image/among/ball_555",
+  "other_all_image/among/bottle_066",
+  "other_all_image/among/bottle_105",
+  "other_all_image/among/bottle_155",
+  "other_all_image/among/bottle_177",
+  "other_all_image/among/bottle_181",
+  "other_all_image/among/bottle_184",
+  "other_all_image/among/bottle_187",
+  "other_all_image/among/bottle_188",
+  "other_all_image/among/bottle_207",
+  "other_all_image/among/bottle_234",
+  "other_all_image/among/bottle_246",
+  "other_all_image/among/cup_008",
+  "other_all_image/among/shoe_004",
+  "other_all_image/among/train_016",
+  "other_all_image/among/train_040",
+  "other_all_image/around/group107",
+  "other_all_image/around/group108",
+  "other_all_image/around/group16",
+  "other_all_image/around/group30",
+  "other_all_image/around/group51",
+  "other_all_image/around/group95",
+  "other_all_image/rotation/8f7164fd509596a61bdbe7397e331e7ccf1a83aa74a50522a71f7bf656416ae7",
+  "other_all_image/rotation/arkitscenes_43896382",
+  "other_all_image/rotation/arkitscenes_45663401",
+  "other_all_image/rotation/arkitscenes_47332746",
+  "other_all_image/rotation/arkitscenes_47430189"
+ ],
+ "rows_per_file": {
+  "val": 530,
+  "train": 9470
+ },
+ "units": {
+  "val": 43,
+  "train": 683
+ },
+ "val_rows_by_setting": {
+  "among": 411,
+  "around": 54,
+  "rotation": 65
+ },
+ "sources": {
+  "raw/MindCube_train.jsonl": "d0ee3f89d5c1b0aae5c04b0939cda36981b221dc0dca670c908dc2186edb6361"
+ }
+}

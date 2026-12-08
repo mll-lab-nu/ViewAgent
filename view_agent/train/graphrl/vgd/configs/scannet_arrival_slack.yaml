@@ -1,0 +1,13 @@
+# Round-2 SFT of the arrival treatment for a rounding-tolerant scorer: scannet_arrival.yaml with the env's
+# success_slack (as scannet_final_rl_slack.yaml) and the arrival samples' literal inclusive region (pos_margin_m: 0 -- views
+# exactly one translation step from the target are "submit" samples, which the slack makes a success). Stops after
+# the rounds (final_rl: false): the final RL runs from this SFT model with scannet_final_rl_slack.yaml.
+inherit: scannet_arrival.yaml
+experiment: {name: scannet_arrival_slack}
+schedule: {final_rl: false}
+env:
+  config:
+    protocol: paper
+    success_slack: [0.001, 0.01]
+distill:
+  arrival: {pos_margin_m: 0.0}

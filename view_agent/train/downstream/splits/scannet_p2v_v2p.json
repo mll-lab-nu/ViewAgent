@@ -1,0 +1,37 @@
+{
+ "name": "scannet_p2v_v2p",
+ "unit": "scene_id",
+ "seed": 0,
+ "target_rows": 300,
+ "heldout_units": [
+  "scene0100_00",
+  "scene0131_01",
+  "scene0144_00",
+  "scene0146_01",
+  "scene0300_01",
+  "scene0430_00",
+  "scene0435_00",
+  "scene0458_01",
+  "scene0500_00",
+  "scene0599_00",
+  "scene0678_02",
+  "scene0690_00",
+  "scene0690_01",
+  "scene0695_00",
+  "scene0697_01",
+  "scene0700_02",
+  "scene0704_01"
+ ],
+ "rows_per_file": {
+  "val": 300,
+  "train": 3119
+ },
+ "units": {
+  "val": 17,
+  "train": 176
+ },
+ "sources": {
+  "path_to_view_train.jsonl": "ed618fcafad2cb68b0330a593176f27ab3d5d4c6c0457d1efa98ab8017bc0fe6",
+  "view_to_path_train.jsonl": "491ca6b773c2b9b6aad47ab19c0b5ad4f9527f5825ebbe80c7288ad792e99471"
+ }
+}

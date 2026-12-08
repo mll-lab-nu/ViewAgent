@@ -1,0 +1,36 @@
+# Frontier API evaluation on the AI2-THOR test split: the ScanNet frontier settings
+# (scannet_api_test.yaml: ReAct prompts, medium reasoning, 32768 completion tokens incl.
+# reasoning, 10 IVP turns, <= 4 actions per turn) on the AI2-THOR corpus, 252 rows per task.
+defaults:
+  - ai2thor_test
+
+eval_tag: ${oc.env:EVAL_TAG,frontier_ai2thor}
+
+default_chat_config:
+  # GPT-5.1 rejects sampling parameters with reasoning enabled; the driver sets
+  # temperature=0 / top_p=1 for Gemini.
+  temperature: null
+  top_p: null
+  max_tokens: null
+  max_completion_tokens: 32768
+  reasoning_effort: medium
+
+run:
+  max_concurrent_jobs: 24
+  resume: "off"
+
+backends:
+  openrouter:
+    base_url: ${oc.env:OPENAI_BASE_URL}
+    # The driver injects the API key at client creation; never interpolate it here (the CLI
+    # prints the resolved YAML).
+    api_key: ""
+    model: ${oc.env:FRONTIER_MODEL,google/gemini-3.1-pro-preview}
+    max_concurrency: 24
+    max_retries: 8
+    sdk_max_retries: 2
+    min_backoff: 1.0
+    max_backoff: 30.0
+
+experiment:
+  dump_dir: ${oc.env:FRONTIER_DUMP_DIR,${fileroot}/exps/eval/frontier}/${eval_tag}

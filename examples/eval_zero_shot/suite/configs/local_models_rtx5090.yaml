@@ -1,0 +1,50 @@
+# Open-weight baselines on one machine with 8x RTX 5090 (32 GB; run 2026-09-25): ScanNet only, current data.
+#
+#   python -m view_agent.eval.suite examples/eval_zero_shot/suite/configs/local_models_rtx5090.yaml --limit 5   # smoke (from the repo root)
+#   ... --limit 5 removed = full run (300 rows x 3 tasks per model)
+#
+# 32 GB cards: the render services get GPUs 6-7 to themselves (29 ScanNet test scenes, one worker each, 2 replicas),
+# SGLang serves each model data-parallel over GPUs 0-5. sm120 + CUDA 12.8 toolkit: FlashInfer's JIT cannot build,
+# hence the triton attention / pytorch sampling backends.
+name: local_models_rtx5090
+mode: local
+
+tasks: [scannet]
+limit: null
+
+services:
+  gpus: [6, 7]
+  workers: {}
+  replicas: local
+  reuse_running: false
+
+serve:
+  gpus: [0, 1, 2, 3, 4, 5]
+  data_parallel: 6
+  tensor_parallel: 1
+  port: 8311
+  mem_fraction_static: 0.85
+  context_length: 32768
+  dtype: bfloat16
+  python: /venv/viewagent/bin/python
+  extra_args: [--attention-backend, triton, --sampling-backend, pytorch]
+  env: {SGLANG_ENABLE_JIT_DEEPGEMM: "0", SGLANG_JIT_DEEPGEMM_PRECOMPILE: "0"}
+
+run:
+  max_jobs: 192
+  max_concurrency: 96
+  repair: true
+
+overrides: []
+
+models:
+  - path: Qwen/Qwen3-VL-8B-Instruct
+    name: qwen3-vl-8b-instruct
+  - path: Qwen/Qwen2.5-VL-7B-Instruct
+    name: qwen2.5-vl-7b-instruct
+  - path: OpenGVLab/InternVL3_5-8B-Instruct
+    name: internvl3.5-8b-instruct
+    serve:
+      extra_args: [--attention-backend, triton, --sampling-backend, pytorch, --chat-template, internvl-2-5]
+      thinking_budget: 1024
+    # SGLang tiles each 256px frame 3x3 + thumbnail; see local_models.yaml

@@ -1,1 +1,0 @@
-# sokoban_text utilities

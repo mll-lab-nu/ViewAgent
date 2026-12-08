@@ -1,0 +1,15 @@
+# Baseline (Table 3 "Direct GRPO (filter)", C.3): no distillation; one 1,000-step RL stage
+# with GRPO advantages (no critic) on the same envs, reward and Table 17 settings otherwise.
+#   - each step: 128 prompts x n=4 rollouts = 512 episodes (AGENT_WORKERS divides 512);
+#   - VAGEN filter reward_variance_top_p (top_p 0.9): groups (the 4 rollouts of a prompt) are
+#     ranked by reward variance and kept in descending order until their cumulative variance
+#     reaches 90% of the batch total -- zero-variance groups (all success / all fail) carry no
+#     GRPO signal and drop out first; the loss is rescaled by sqrt(kept / total);
+#   - validation on the fixed dev-100 subset every 20 steps, best step kept by ckpt_keeper;
+#   - the paper states 1,000 steps (C.3); as decided for these runs, every config,
+#     this one included, uses the base.yaml plateau stop: end after 200 steps without a new
+#     dev-100 best, 1,000 steps at most.
+inherit: base.yaml
+experiment: {name: scannet_direct_grpo}
+schedule: {iterations: 0, final_rl: true}
+final_rl: {algo: grpo, steps: 1000, n: 4, filter_top_p: 0.9}

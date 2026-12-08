@@ -1,0 +1,40 @@
+# Downstream initialization (paper Table 7 / App. D.2, Table 26): GRPO on P2V + V2P jointly from a start
+# checkpoint (the untrained Qwen2.5-VL-7B or a trained model), one RL stage run by the VGD controller (rounds: 0).
+#   python -m view_agent.train.downstream.env_yamls --task p2v_v2p --corpus <ScanNet corpus> --out-dir <exp>/configs/downstream
+#   DS_TRAIN_YAML=<..>/train_p2v_v2p.yaml DS_VAL_YAML=<..>/val_p2v_v2p.yaml VGD_BASE_MODEL=<start model> \
+#     python -m view_agent.train.graphrl.vgd.controller --config view_agent/train/downstream/configs/p2v_v2p.yaml
+# Data: the train split (3,419 view pairs, each a P2V and a V2P row) minus 17 held-out scenes (300 pairs), which are
+# the validation slice (splits/scannet_p2v_v2p.json): 2 x 3,119 training rows, 2 x 300 validation rows.
+# Paper settings: GRPO (no critic, no filter), n = 8 rollouts per prompt, actor lr 1e-6, no KL, 401 steps, train batch
+# 64 prompts, PPO mini-batch 32 (the paper code), max prompt 4,000 / response 2,000 tokens, 8 GPUs, FSDP with
+# gradient checkpointing; reward 0.1 x format + 0.9 x answer (env_yamls.py).
+# Training rule (every config here): validate every 20 steps on the held-out slice, keep the best
+# step by accuracy (ckpt_keeper -> final_rl/best_hf, reward breaks ties) and stop after 200 steps without a new best;
+# 401 steps at most. The step-401 checkpoint (the paper's protocol) stays in final_rl/verl_checkpoints/global_step_401.
+inherit: ../../graphrl/vgd/configs/base.yaml
+experiment: {name: downstream_p2v_v2p}
+cluster: {nnodes: "${NNODES:-1}"}
+env:
+  train_yaml: ${DS_TRAIN_YAML:-unset-DS_TRAIN_YAML}
+  val_yaml: ${DS_VAL_YAML:-unset-DS_VAL_YAML}
+schedule: {iterations: 0, final_rl: true}
+final_rl:
+  algo: grpo
+  n: 8
+  steps: 401
+  train_batch: 64
+  mini_batch: 32
+  micro_batch_per_gpu: 2
+  actor_lr: 1.0e-6
+  max_prompt_length: 4000
+  max_response_length: 2000
+  save_freq: 20
+  test_freq: 20
+  val_before_train: true
+  save_best: true
+  select_metric: success
+  plateau_patience_steps: 200
+  extra:
+    - filter.enable=False          # plain GRPO (rl.sh's grpo preset turns VAGEN's reward-variance filter on)
+    - +env_registry.ScanNetP2V=view_agent.envs.scannet.scannet_p2v.env.ScanNetP2V
+    - +env_registry.ScanNetV2P=view_agent.envs.scannet.scannet_v2p.env.ScanNetV2P

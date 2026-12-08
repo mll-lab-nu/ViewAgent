@@ -1,0 +1,36 @@
+# Frontier API evaluation on the Habitat-GS test split (paper Table 32): the protocol of
+# habitat_gs_test.yaml with the API decoding of scannet_api_test.yaml (medium reasoning
+# effort, as in the paper's Table 32; reasoning tokens included in max_completion_tokens).
+defaults:
+  - habitat_gs_test
+
+eval_tag: ${oc.env:EVAL_TAG,frontier_habitat_gs}
+
+default_chat_config:
+  # GPT-5.1 rejects sampling parameters with reasoning enabled; a driver may set temperature 0 /
+  # top_p 1 for Gemini (as the ScanNet frontier runs did).
+  temperature: null
+  top_p: null
+  max_tokens: null
+  max_completion_tokens: 32768
+  reasoning_effort: medium
+
+run:
+  max_concurrent_jobs: 24
+  resume: "off"
+
+backends:
+  openrouter:
+    base_url: ${oc.env:OPENAI_BASE_URL,https://api.openai.com/v1}
+    # Injected by the driver at client creation; never interpolate a key here (the CLI prints the
+    # resolved YAML).
+    api_key: ""
+    model: ${oc.env:FRONTIER_MODEL,gpt-5.1}
+    max_concurrency: 24
+    max_retries: 8
+    sdk_max_retries: 2
+    min_backoff: 1.0
+    max_backoff: 30.0
+
+experiment:
+  dump_dir: ${oc.env:FRONTIER_DUMP_DIR,${fileroot}/exps/eval/frontier}/${eval_tag}

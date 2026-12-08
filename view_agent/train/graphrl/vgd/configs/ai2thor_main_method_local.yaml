@@ -1,0 +1,11 @@
+# The AI2-THOR main method on ONE node x 8 GPUs (the paper's Table 17 infrastructure), next to a local
+# AI2-THOR render service (CPU lavapipe needs no GPU memory). Same deltas as scannet_main_method_local.yaml:
+# SGLang takes 0.4 of the memory free at its start (other services may hold some of the GPUs).
+inherit: ai2thor_main_method.yaml
+experiment: {name: ai2thor_main_method_local, root: "${VGD_EXP_ROOT:-exps/vgd}"}
+cluster:
+  nnodes: 1
+  gpus_per_node: 8
+  sft_launcher: local
+rl:
+  gpu_memory_utilization: 0.4

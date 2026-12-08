@@ -1,0 +1,53 @@
+# Shared evaluation settings for the ViewAgent benchmarks (test splits).
+#
+# Inherit from this in a per-corpus config, then pick the model on the command line:
+#   python -m view_agent.eval --config view_agent/eval/configs/suite/scannet_test.yaml \
+#       backends.openrouter.model=google/gemini-3.8-flash
+#
+# Paths: fileroot is the repo root (VIEWAGENT_ROOT). Rollouts land under
+#   $VIEWAGENT_ROOT/exps/eval/<EVAL_TAG>/<corpus>/tag_<task>/
+defaults:
+  - ../../../../VAGEN/vagen/configs/eval_default
+
+fileroot: ${oc.env:VIEWAGENT_ROOT}
+eval_tag: ${oc.env:EVAL_TAG,default}
+
+# Deterministic decoding, the same for every task and model. max_tokens is generous on
+# purpose: reasoning models spend it on hidden thinking first, and a cap the thinking hits
+# comes back as EMPTY content (finish_reason=empty_generation, a failed episode). 8192 still
+# produced ~3% empties on gemini-3.8-flash at effort low, hence 32k (2026-09-14).
+default_chat_config:
+  temperature: 0.0
+  max_tokens: 32768
+  top_p: 1.0
+  # Passed straight to the request body. OpenRouter's `reasoning` block caps hidden
+  # thinking on reasoning models: measured on gemini-3.8-flash IVP prompts, the default
+  # ("medium") spends 0.9k-7.9k thinking tokens a turn (up to 60 s), "low" 0.3k-1.2k on
+  # 256px images (5-11 s). A reasoning.max_tokens budget is NOT reliable there (<=1024 acts
+  # as minimal, 2048 is ignored). Remove the block for models that reject it.
+  extra_body:
+    reasoning:
+      effort: low
+    # usage.include makes the reply carry the billed cost (OpenRouter).
+    usage:
+      include: true
+
+run:
+  backend: openrouter             # VAGEN main's only backend: OpenRouter's request format
+  base_seed: 0
+  max_concurrent_jobs: 64
+  resume: skip_completed
+  live_summary: true
+
+backends:
+  # OpenRouter, or any server speaking its (OpenAI Chat Completions) format: point base_url
+  # at a local SGLang/vLLM server, or at a proxy such as LiteLLM for a model that is only
+  # served some other way (e.g. an Azure Responses-API deployment such as gpt-6-astra).
+  openrouter:
+    base_url: ${oc.env:OPENAI_BASE_URL,https://openrouter.ai/api/v1}
+    api_key: ${oc.env:OPENROUTER_API_KEY,${oc.env:OPENAI_API_KEY,""}}
+    model: google/gemini-3.8-flash
+    max_concurrency: 32
+    max_retries: 8
+    min_backoff: 1.0
+    max_backoff: 30.0

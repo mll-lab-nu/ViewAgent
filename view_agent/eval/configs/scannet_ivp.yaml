@@ -1,0 +1,23 @@
+# IVP alone on the ScanNet test split under the paper's protocol: the IVP entry of scannet_test.yaml unchanged (same
+# rows, tag, turn budget B = 10 and environment settings), for an IVP-only run next to an existing P2V / V2P result.
+#
+#   python -m view_agent.eval --config view_agent/eval/configs/scannet_ivp.yaml
+defaults:
+  - _base
+
+envs:
+  - name: ScanNetIVP
+    n_envs: 530
+    tag_id: scannet_ivp
+    seed: [1, 530, 1]
+    split: test
+    max_turns: 10                    # runner budget = the env's (10 turns including the answer)
+    harness: concat                  # one growing conversation: the ViewAgent/paper protocol
+    config:
+      protocol: paper               # see view_agent/envs/_common/ivp_paper.py: PAPER_PROTOCOL
+      jsonl_path: ${corpus}/interactive_view_planning_test.jsonl
+      client_url: ${oc.env:RENDER_URL,https://localhost:8813}   # needs RENDER_TLS_NO_VERIFY=1 for the self-signed cert
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet_ivp
+  default_max_turns: 10

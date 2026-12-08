@@ -1,0 +1,23 @@
+# Main method on ONE node x 8 GPUs -- the paper's own infrastructure (Table 17: nodes 1, GPUs per
+# node 8) -- here one host with 8x H200 143 GB, next to the ScanNet render service (:8813, GPUs 0-3,7).
+# Set VGD_EXP_ROOT, VGD_BASE_MODEL, VGD_TRAIN_JSONL / VGD_DEV_JSONL and VAGEN_PY / LF_CLI for the host.
+# Everything not set here is base.yaml = Tables 17/18.
+#
+# Delta vs. Table 17: rollout gpu_memory_utilization 0.4 instead of 0.6 (throughput knob only).
+# SGLang keeps its static pool (weights + KV) for the whole run (VAGEN: free_cache_engine=False) and
+# sizes it as a fraction of the memory FREE at its start, so on GPUs 0-3,7 the render service's
+# ~16 GB is outside it. Measured (7B smoke, util 0.5): peak 120 GB of 143 GB on GPU 0 with the actor
+# at 44 GB reserved on short base-model episodes; actor activations grow with the response length
+# (up to 10k tokens), so the training side gets more room: 0.4 -> ~50 GB SGLang on GPUs 0-3,7
+# (~34 GB KV = ~600k tokens/engine; demand <= 16 episodes x 14k tokens = 224k).
+# Logging: W&B when WANDB_API_KEY is set (project $VGD_WANDB_PROJECT, else vgd), else the console.
+inherit: scannet_main_method.yaml
+experiment: {name: scannet_main_method_local, root: "${VGD_EXP_ROOT:-exps/vgd}"}
+cluster:
+  nnodes: 1
+  gpus_per_node: 8
+  sft_launcher: local
+data:
+  client_url: "${VGD_CLIENT_URL:-https://localhost:8813}"
+rl:
+  gpu_memory_utilization: 0.4    # of the free memory at SGLang start (paper: 0.6 of an unstated GPU)

@@ -1,0 +1,10 @@
+# Arrival recipe v2, paired (sft_data.ArrivalConfig.recipe): scannet_arrival_slack.yaml with the arrival rows in
+# (submit, move) pairs at the same decision turn, so the decision turn carries no information about the label
+# (recipe v1's P(submit | decision turn) rose from 0.55 at turn 2 to 0.96 at turn 9, and a dev screen of its SFT model
+# answered by turn 6-7 wherever it was). Move rows: below turn 6 the edge to a target one step away ("near", as v1);
+# from turn 6 on an out-of-region view at 1, 2, 3 or 4+ graph hops from the target, labelled with the next edge of a
+# shortest graph path to it ("keep"). 4 pairs per scene; everything else as scannet_arrival_slack.yaml.
+inherit: scannet_arrival_slack.yaml
+experiment: {name: scannet_arrival_slack_paired}
+distill:
+  arrival: {recipe: v2, pairs_per_scene: 4, keep_from_turn: 6, keep_max_hops: 4}

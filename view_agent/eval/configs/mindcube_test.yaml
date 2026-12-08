@@ -1,0 +1,37 @@
+# MindCube (Wang et al., 2025) test split -- MindCube-Tiny, 1,050 questions -- for the downstream-initialization
+# experiment (paper Table 7 / App. D.2: accuracy before and after identical GRPO post-training).
+# Same runner, servers and sampling as scannet_dev.yaml through examples/eval_checkpoint/eval_data_parallel.sh (one
+# SGLang server per GPU, every request temperature 0 / top_p 1 / repetition_penalty 1.0); MindCube's own prompt and
+# format (view_agent/envs/mindcube/env.py: the paper's environment, eval_mode, 512 x 512 views). 2,048 new tokens per
+# call = the turn cap of the MindCube training rollouts (view_agent/train/downstream/env_yamls.py, the paper's env yaml).
+# ${corpus} is the MindCube root (raw/, other_all_image/: the dataset's data.zip; MINDCUBE_ROOT, default data/mindcube):
+#   EVAL_CORPUS=<MindCube root> CONFIG=view_agent/eval/configs/mindcube_test.yaml MODEL_PATH=<hf dir> \
+#     EVAL_TAG=<tag> bash examples/eval_checkpoint/eval_data_parallel.sh
+# Accuracy = success (eval_data_parallel.sh writes it into paper_table.md as the All column; MindCube has no distance bands).
+defaults:
+  - _base
+
+corpus: ${oc.env:MINDCUBE_ROOT,${fileroot}/data/mindcube}
+
+default_chat_config:
+  max_tokens: 2048               # temperature 0 / top_p 1 from _base; eval_data_parallel.sh adds repetition_penalty 1.0
+
+envs:
+  - name: MindCube
+    n_envs: 1050
+    tag_id: mindcube_test
+    seed: [1, 1050, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/raw/MindCube_tinybench.jsonl
+      dataset_root: ${corpus}
+      image_size: [512, 512]
+      format: eval_mode
+      format_reward: 0.2
+      answer_reward: 0.8
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/mindcube_test
+  default_max_turns: 1

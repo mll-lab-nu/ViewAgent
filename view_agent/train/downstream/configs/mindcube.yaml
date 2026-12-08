@@ -1,0 +1,35 @@
+# Downstream initialization (paper Table 7 / App. D.2, Table 26): GRPO on MindCube (Wang et al., 2025) from a start
+# checkpoint, one RL stage run by the VGD controller (rounds: 0); see p2v_v2p.yaml for the commands (--task mindcube).
+# Data: MindCube_train (10,000 questions) minus 43 held-out image groups (530 questions, per setting in proportion),
+# which are the validation slice (splits/mindcube.json): 9,470 training rows. Test: MindCube_tinybench (1,050).
+# Paper settings: GRPO (no critic, no filter), n = 8, actor lr 1e-6, no KL, 401 steps, train batch 32 prompts, PPO
+# mini-batch 32, micro-batch 1 (the paper code), max prompt 3,000 / response 4,000 tokens (a turn is capped at 2,048 by
+# the env yaml, as the paper's), 512 x 512 images; reward 0.2 x format + 0.8 x answer.
+# Training rule: validation every 20 steps on the held-out slice, best step kept, plateau stop after 200 steps
+# without a new best, 401 steps at most.
+inherit: ../../graphrl/vgd/configs/base.yaml
+experiment: {name: downstream_mindcube}
+cluster: {nnodes: "${NNODES:-1}"}
+env:
+  train_yaml: ${DS_TRAIN_YAML:-unset-DS_TRAIN_YAML}
+  val_yaml: ${DS_VAL_YAML:-unset-DS_VAL_YAML}
+schedule: {iterations: 0, final_rl: true}
+final_rl:
+  algo: grpo
+  n: 8
+  steps: 401
+  train_batch: 32
+  mini_batch: 32
+  micro_batch_per_gpu: 1
+  actor_lr: 1.0e-6
+  max_prompt_length: 3000
+  max_response_length: 4000
+  save_freq: 20
+  test_freq: 20
+  val_before_train: true
+  save_best: true
+  select_metric: success
+  plateau_patience_steps: 200
+  extra:
+    - filter.enable=False
+    - +env_registry.MindCube=view_agent.envs.mindcube.env.MindCube

@@ -1,0 +1,7 @@
+# Baseline (Table 3 "Direct PPO"): PPO from the base model on the task reward, no distillation.
+# Same PPO configuration (Table 17); 1,000 steps (the paper code's baseline schedule), best
+# checkpoint on the fixed 100-pair dev subset.
+inherit: base.yaml
+experiment: {name: scannet_direct_ppo}
+schedule: {iterations: 0, final_rl: true}
+final_rl: {algo: ppo, steps: 1000}

@@ -1,0 +1,25 @@
+# IVP No-Snap (App. B.4): the same test rows and protocol, but rotations keep the pose they
+# produce instead of being rounded to the 30-degree Euler grid. Submitted-pose success is
+# scored as usual (`success_no_submit` is logged too).
+#
+#   python -m view_agent.eval --config view_agent/eval/configs/scannet_ivp_nosnap.yaml
+defaults:
+  - _base
+
+envs:
+  - name: ScanNetIVP
+    n_envs: 530
+    tag_id: scannet_ivp_nosnap
+    seed: [1, 530, 1]
+    split: test
+    max_turns: 10
+    harness: concat
+    config:
+      protocol: paper
+      is_snap_every_step: false      # No-Snap
+      jsonl_path: ${corpus}/interactive_view_planning_test.jsonl
+      client_url: ${oc.env:RENDER_URL,https://localhost:8813}
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet_ivp_nosnap
+  default_max_turns: 10

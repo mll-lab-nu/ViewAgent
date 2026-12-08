@@ -1,0 +1,21 @@
+# Main method + "arrive -> submit" decisions (extension beyond the paper; sft_data.generate_arrival).
+# Everything else is scannet_main_method_local.yaml (one node x 8 GPUs, Tables 17/18).
+#
+# Why: every planning demo ends on the exact target view, and many of its move turns are taken at views
+# that are already inside the success region, so the distilled policy answers only at an exact match.
+# The arrival samples are planning conversations (same env-produced prompt and replies) that stop at a
+# decision view near the target: inside the region (with a 1 mm position margin: the answer copies the
+# 4-decimal printed pose, which can push a view exactly one translation step away just outside the
+# scorer's 0.5 m) -> answer the current pose; on the position boundary or about one step outside -> the
+# recorded edge to the target. Per scene 5 + 2 (about a third of the planning rows), decisions spread over
+# replies 2-9 (where in-region views occur in dev rollouts; the planning demos answer at replies 4-6).
+#
+# Used as a screening fork of a finished scannet_main_method_local run: rounds 0-1, round 2's RL and graph are
+# reused, round 2's SFT data is rebuilt with the same seed (the other datasets come out byte-identical),
+# then round 2's SFT and the final RL run as in the main method.
+inherit: scannet_main_method_local.yaml
+experiment: {name: scannet_arrival}
+distill:
+  generators: [planning, view_diff, view_diff_mcq, arrival]
+  arrival: {min_len: 1, max_len: 8, per_scene: 5, per_scene_near: 2, oversample: 30, pos_margin_m: 0.001,
+            near_pos_m: 1.0, near_rot_deg: 60.0}

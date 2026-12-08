@@ -1,0 +1,21 @@
+# Baseline (SFT -> RL): supervised fine-tuning on ground-truth demonstrations, then the main method's final RL.
+#   - one round without RL or graph (variant ground_truth; iter_000/rl/DONE.json records "skipped" and names the
+#     start model): its SFT data are one planning demonstration per IVP training pair (3,419), the pair's
+#     ground-truth action sequence run by the training env through the render service (ground_truth_demos.py):
+#     the pair's own first prompt, min(n, 5) move turns of 1-2 actions with the main method's planning-demo
+#     template, then a separate answer turn; no view-difference or MCQ tasks, no dev or test rows;
+#   - SFT as every round of the main method (Table 18: 3 epochs, best epoch by eval loss on the 20% split of its
+#     data), from the base model;
+#   - final PPO exactly as the main method's (Table 17, dev-100 every 20 steps, plateau 200 steps, at most 1,000).
+# Two differences from the main method by design: the supervision comes from the ground truth instead of the
+# view graph, and there are no auxiliary tasks.
+inherit: base.yaml
+experiment: {name: scannet_ground_truth_sft_rl}
+variant: ground_truth
+schedule: {iterations: 1, final_rl: true}
+distill:
+  generators: [planning]
+  ground_truth:
+    max_move_turns: 5      # the main method's planning demos have 3-5 move turns
+    limit: null            # every training pair (a smoke run sets e.g. 64)
+    concurrency: 16

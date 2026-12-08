@@ -1,0 +1,12 @@
+# Supervision-type ablation (Table 5 / C.8): ONE round of exploration + distillation, no final RL,
+# then P2V / V2P / IVP on validation subsets. Generators: [planning,view_diff_mcq].
+# All four scannet_supervision_* runs can share one iteration-0 RL stage + graph:
+#   schedule.reuse_iteration0_from=<exp root>/scannet_supervision_plus_both  (or the main run's dir)
+# The paper used a longer distillation stage here than one round of the main recipe, without a
+# number: 6 epochs (2x Table 18) by default, best epoch by eval loss (our choice).
+inherit: base.yaml
+experiment: {name: scannet_supervision_plus_mcq}
+schedule: {iterations: 1, final_rl: false}
+distill:
+  generators: [planning,view_diff_mcq]
+sft: {epochs: 6}

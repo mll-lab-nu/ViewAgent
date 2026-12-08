@@ -1,0 +1,15 @@
+# Habitat-GS main method on ONE node x 8 GPUs (the paper's infrastructure, Table 17), next to the
+# render services: same deltas as scannet_main_method_local.yaml (rollout gpu_memory_utilization 0.4 of the
+# memory free at SGLang start, so resident render processes stay outside its pool). Renders: the
+# Habitat-GS gsplat service(s); with several, list them separated by ';' and set
+# RENDER_ROUTE_POLICY=scene_hash so a scene always goes to the same process.
+inherit: habitat_gs_main_method.yaml
+experiment: {name: habitat_gs_main_method_local}
+data:
+  client_url: ${VGD_CLIENT_URL:-http://127.0.0.1:8814}
+cluster:
+  nnodes: 1
+  gpus_per_node: 8
+  sft_launcher: local
+rl:
+  gpu_memory_utilization: 0.4

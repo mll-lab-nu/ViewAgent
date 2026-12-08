@@ -1,0 +1,541 @@
+# Open-weight VLMs for the zero-shot ScanNet test evaluation (P2V / V2P / IVP, 530 rows each), served locally with SGLang
+# and evaluated with eval_data_parallel.sh under the base-model protocol (scannet_test.yaml: ReAct prompts, greedy
+# T=0 / top_p 1, IVP protocol paper = 10 turns including the answer, <= 4 actions per turn, inclusive 0.5 m / 30 deg).
+# eval_data_parallel.sh also pins repetition_penalty 1.0 in every request (SGLang otherwise applies generation_config.json).
+#
+# One entry per model. Fields:
+#   hf_id / revision     Hugging Face repo and the pinned commit that is downloaded
+#   served_name          --served-model-name (also the model field of every request)
+#   env                  base  = the training env's SGLang (0.5.13)
+#                        serve = SGLang 0.5.23, for architectures that 0.5.13 does not implement: only the server
+#                                processes run in that env; the evaluator and its software stack stay the base env's
+#   nnodes               hosts (8 GPUs each); nnodes > 1 runs ONE server across the hosts (tp = 8 * nnodes)
+#   tp                   GPUs per server; one host holds 8 / tp servers when nnodes == 1
+#   evals_per_server     evaluator processes per server (each runs up to max_concurrency requests)
+#   context_length, mem_fraction, attention_backend (empty = SGLang's default), sglang_args (extra server flags)
+#   server_env           optional mapping of environment variables for the servers (e.g. SGLang feature switches)
+#   serve_patches        optional list of opt-in SGLang patches for an env: serve profile (openweight/sglang_patches/
+#                        sitecustomize.py; off unless listed): dsv41_text_think_end = a DeepSeek-V4.1 reply that ends
+#                        without the native end-of-thinking token, with empty content and the text </think> in its
+#                        reasoning, is split at that text (as SGLang's text-level reasoning parsers do); every other
+#                        reply, including every reply with the native token, is left as SGLang parses it
+#   reasoning_parser     SGLang --reasoning-parser: the model's thinking goes to reasoning_content and only the
+#                        final content reaches the environment and the conversation history (as with the API models)
+#   thinking_budget      tokens of thinking after which </think> is forced (counted on the generated tokens only;
+#                        openweight/thinking_budget.py), the analogue of a provider-side reasoning.max_tokens
+#   think_end_token      the model's end-of-thinking token for thinking_budget (default </think>)
+#   dir_name             name of the local model directory (default: the key); SGLang chooses some loaders by the
+#                        model path (Mistral's own checkpoint format for Mistral Small 4)
+#   quant_ignore_drop    optional model-specific loading fix: a regular expression; the entries of the downloaded
+#                        config.json's FP8 not-converted list (quantization_config.modules_to_not_convert) that it
+#                        matches as a whole are removed before serving (openweight/quant_ignore_fix.py; the original
+#                        stays as config.json.orig, ow_serving.json records the removed entries)
+#   chat                 request fields: max_tokens overrides the config's 1024; any other key is added to every
+#                        request (chat_template_kwargs, reasoning_effort, ...)
+#   client               evaluator client settings: timeout (s), max_concurrency (per evaluator)
+#   answer_refine        optional post-processing of the dumps, reported NEXT TO the strict table (never instead):
+#                        paper_glm = the paper's GLM-4.6V rule (glm_refine.py: P2V / V2P replies without a parsed
+#                        answer are re-read for answer(X), a native <|begin_of_box|>X<|end_of_box|> or a bare letter;
+#                        IVP strict) -> paper_table_refined.*; openweight/box_refine.py. Only for the model the paper used it on.
+#   paper                the setting the paper's own run used for this model (its per-model OpenRouter config)
+models:
+
+  # ---------------------------------------------------------------- the paper's open-weight rows (Table 2)
+  qwen25vl72b:
+    hf_id: Qwen/Qwen2.5-VL-72B-Instruct
+    revision: 89c86200743eec961a297729e7990e8f2ddbc4c5
+    served_name: qwen2.5-vl-72b-instruct
+    env: base
+    nnodes: 1
+    tp: 4
+    evals_per_server: 4
+    context_length: 32768
+    mem_fraction: 0.85
+    attention_backend: fa3
+    sglang_args: ""
+    reasoning_parser: ""
+    chat: {max_tokens: 2048}
+    client: {timeout: 1800, max_concurrency: 32}
+    paper: "qwen/qwen2.5-vl-72b-instruct, temperature 0, top_p 0.95, max_tokens 2048, no reasoning"
+
+  qwen3vl32b:
+    hf_id: Qwen/Qwen3-VL-32B-Instruct
+    revision: 0cfaf48183f594c314753d30a4c4974bc75f3ccb
+    served_name: qwen3-vl-32b-instruct
+    env: base
+    nnodes: 1
+    tp: 2
+    evals_per_server: 2
+    context_length: 32768
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: ""
+    chat: {max_tokens: 10000}
+    client: {timeout: 1800, max_concurrency: 32}
+    paper: "qwen/qwen3-vl-32b-instruct, temperature 0, top_p 0.95, max_tokens 10000, no reasoning"
+
+  glm46v:
+    hf_id: zai-org/GLM-4.6V
+    revision: 4e2d47eb0b41c5280d8294b17cef9e94fdcfff46
+    served_name: glm-4.6v
+    env: base
+    nnodes: 1
+    tp: 4
+    evals_per_server: 4
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: fa3          # = SGLang 0.5.13's default for this model on H100, explicit since the first run
+    sglang_args: ""
+    reasoning_parser: glm45
+    chat:
+      max_tokens: 10000
+      chat_template_kwargs: {enable_thinking: true}
+    client: {timeout: 3600, max_concurrency: 32}
+    answer_refine: paper_glm        # it answers P2V / V2P in its native box (smoke 2026-11-14: 16/16 replies)
+    paper: "z-ai/glm-4.6v, temperature 0, top_p 0.95, max_tokens 10000, reasoning effort medium (GLM: thinking on/off only)"
+
+  qwen35_397b:
+    hf_id: Qwen/Qwen3.5-397B-A17B-FP8
+    revision: ea5b4f81096f3901c91dea97f81324302495781d
+    served_name: qwen3.5-397b-a17b
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: qwen3
+    thinking_budget: 4096
+    chat:
+      max_tokens: 10000
+      chat_template_kwargs: {enable_thinking: true}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "qwen/qwen3.5-397b-a17b, temperature 0, top_p 0.95, max_tokens 10000, reasoning max_tokens 4096"
+
+  kimik25:
+    hf_id: moonshotai/Kimi-K2.5
+    revision: 4d01dfe0332d63057c186e0b262165819efb6611
+    served_name: kimi-k2.5
+    env: base
+    nnodes: 2
+    tp: 16
+    evals_per_server: 8
+    context_length: 32768
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: ""
+    chat:
+      max_tokens: 2048
+      chat_template_kwargs: {thinking: false}
+    client: {timeout: 1800, max_concurrency: 24}
+    paper: "moonshotai/kimi-k2.5, temperature 0, top_p 0.95, max_tokens 2048, reasoning disabled (instant mode)"
+
+  # ---------------------------------------------------------------- newer open-weight models with image input
+  qwen38_27b:
+    hf_id: Qwen/Qwen3.8-27B
+    revision: 37561816e66b5b9153b1b64c10968c18c1e6f4a0
+    served_name: qwen3.8-27b
+    env: base
+    nnodes: 1
+    tp: 2
+    evals_per_server: 2
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: qwen3
+    chat:
+      max_tokens: 32768
+      reasoning_effort: medium
+      chat_template_kwargs: {enable_thinking: true, preserve_thinking: false, reasoning_effort: medium}
+    client: {timeout: 3600, max_concurrency: 32}
+    paper: "not in the paper"
+
+  # env: serve + thinking_budget: SGLang 0.5.23 overlaps scheduling with decoding for these models, so a custom logit
+  # processor sees the output one token late and thinking_budget.py's forced newline + </think> never registers as
+  # done (the reply loops on "</think>"). --disable-overlap-schedule gives it the current output, as SGLang 0.5.13 does
+  # for the Qwen3.5 rows (overlap is off there for its linear-attention layers).
+  # mem_fraction 0.80: SGLang runs the image processor of every request on GPU 0 inside its tokenizer process, next to
+  # the scheduler. Under 0.5.23 with 0.85 the scheduler left Qwen3.8-Flash-Next about 0.3 GB there, and requests at IVP
+  # turns 9-10 (the most images) ran out of GPU memory; 0.80 leaves about 4 GB more.
+  qwen38flashnext:
+    hf_id: Qwen/Qwen3.8-Flash-Next
+    revision: 812d96e10a0dd82b69d749e68693698cf6c36daa
+    served_name: qwen3.8-flash-next
+    env: serve
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.80
+    attention_backend: ""
+    sglang_args: "--disable-overlap-schedule"
+    reasoning_parser: qwen3
+    thinking_budget: 4096
+    chat:
+      max_tokens: 10000
+      reasoning_effort: medium
+      chat_template_kwargs: {enable_thinking: true, preserve_thinking: false, reasoning_effort: medium}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper; thinking with the budget of the paper's Qwen3.5 row (4096, max_tokens 10000)"
+
+  glm53flash:
+    hf_id: zai-org/GLM-5.3-Flash
+    revision: 46a050bec13002ad29ee795c16e61cf4fa3c4a9c
+    served_name: glm-5.3-flash
+    env: serve
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    # SGLang 0.5.23 runs out of GPU memory while capturing the prefill CUDA graph of this model on H100 (decode graph kept)
+    sglang_args: "--disable-overlap-schedule --disable-prefill-cuda-graph"
+    reasoning_parser: glm45
+    thinking_budget: 4096
+    chat:
+      max_tokens: 10000
+      reasoning_effort: high
+      chat_template_kwargs: {reasoning_effort: high, clear_thinking: true}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper; thinking (as the paper's GLM-4.6V row) with the budget of its Qwen3.5 row (4096, max_tokens 10000)"
+
+  dsv41flash: &dsv41flash
+    hf_id: deepseek-ai/DeepSeek-V4.1-Flash-1017
+    revision: 08c8657f02291e11b6f6b63e0e16014f8e748518
+    served_name: deepseek-v4.1-flash-1017
+    env: serve
+    nnodes: 2
+    tp: 16
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.80
+    attention_backend: ""
+    # experts in MXFP4: on H100 SGLang 0.5.23 serves them with a CUTLASS kernel that needs the per-GPU expert width
+    # (moe_intermediate_size / MoE TP = 2304 / 16 = 144 under plain TP16) to be a multiple of 128; expert parallelism
+    # keeps every expert whole on one GPU (24 of 384 per GPU, width 2304); the shared expert (same width, FP8 blocks of
+    # 32) cannot be split 16 ways either, so it is replicated (SGLang's switch for exactly this DSV4 case). Attention
+    # cannot run 16-way (8 output groups, 8 engram heads): data-parallel attention, 2 replicas of 8-way attention.
+    # Prefill CUDA graph off as for glm53flash
+    sglang_args: "--disable-overlap-schedule --ep-size 16 --dp-size 2 --enable-dp-attention --disable-prefill-cuda-graph"
+    server_env: {SGLANG_SHARED_EXPERT_TP1: "1"}
+    reasoning_parser: deepseek-v41
+    thinking_budget: 4096
+    chat:
+      max_tokens: 10000
+      reasoning_effort: high
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper; thinking with the budget of the paper's Qwen3.5 row (4096, max_tokens 10000)"
+
+  # dsv41flash with the dsv41_text_think_end patch on. In multi-turn IVP episodes the model sometimes writes the
+  # whole <think>...</think><action>...</action> reply inside its thinking, "</think>" as plain text: SGLang 0.5.23
+  # splits DeepSeek-V4.1 output only at the native end token, so the content came back empty and the episode ended
+  # (166 of 530 test episodes). Everything else is the dsv41flash profile.
+  dsv41flash_text_think_end:
+    <<: *dsv41flash
+    serve_patches: [dsv41_text_think_end]
+
+  kimik26:
+    hf_id: moonshotai/Kimi-K2.6
+    revision: 7eb5002f6aadc958aed6a9177b7ed26bb94011bb
+    served_name: kimi-k2.6
+    env: base
+    nnodes: 2
+    tp: 16
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: kimi_k2
+    chat:
+      max_tokens: 32768
+      chat_template_kwargs: {thinking: true}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper"
+
+  # Kimi K2.6 in instant mode, the setting of the paper's Kimi K2.5 row (kimik25). With thinking on (kimik26), half of
+  # the smoke episodes spend the whole 32,768-token budget on thinking and return no answer.
+  kimik26_instant:
+    hf_id: moonshotai/Kimi-K2.6
+    revision: 7eb5002f6aadc958aed6a9177b7ed26bb94011bb
+    served_name: kimi-k2.6
+    env: base
+    nnodes: 2
+    tp: 16
+    evals_per_server: 8
+    context_length: 32768
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: ""
+    chat:
+      max_tokens: 2048
+      chat_template_kwargs: {thinking: false}
+    client: {timeout: 1800, max_concurrency: 24}
+    paper: "not in the paper; instant mode as the paper's Kimi K2.5 row"
+
+  # Llama 4. The official repositories are gated; these copies carry the same weights (the sha256 of every
+  # safetensors file equals the official Llama-4-Maverick-17B-128E-Instruct-FP8, 84 files, and
+  # Llama-4-Scout-17B-16E-Instruct, 50 files) and render the prompts exactly as the official chat template. No model
+  # code in either repository. SGLang serves Llama 4 text-only unless --enable-multimodal is given.
+  llama4_maverick:
+    hf_id: unsloth/Llama-4-Maverick-17B-128E-Instruct-FP8
+    revision: 11f08874d96b79fa0fd2e23b6771ca0db3d0095f
+    served_name: llama-4-maverick-17b-128e-instruct-fp8
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 32768
+    mem_fraction: 0.85
+    attention_backend: ""          # SGLang 0.5.13 picks fa3 for Llama 4 on H100
+    sglang_args: "--enable-multimodal"
+    reasoning_parser: ""
+    chat: {max_tokens: 2048}
+    client: {timeout: 1800, max_concurrency: 24}
+    paper: "not in the paper; no thinking mode, max_tokens of the other non-thinking rows"
+
+  llama4_scout:
+    hf_id: unsloth/Llama-4-Scout-17B-16E-Instruct
+    revision: afd8e498c87bda51c7ea8ec68ea2f7c066e6340b
+    served_name: llama-4-scout-17b-16e-instruct
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 32768
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: "--enable-multimodal"
+    reasoning_parser: ""
+    chat: {max_tokens: 2048}
+    client: {timeout: 1800, max_concurrency: 24}
+    paper: "not in the paper; no thinking mode, max_tokens of the other non-thinking rows"
+
+  # ---------------------------------------------------------------- five more single-host models (SGLang 0.5.13)
+  # None of these families is in the paper. All five think, so they run with thinking on and the budget of the paper's
+  # Qwen3.5 row (4096, max_tokens 10000); where the template has an effort switch, medium (Step) or the only thinking
+  # setting (Mistral: high). --disable-overlap-schedule for the budget, as in the env: serve rows: SGLang 0.5.13 also
+  # overlaps scheduling with decoding for these models (it turns overlap off by itself only for the linear-attention
+  # layers of the Qwen3.5 architecture: qwen35_397b, interns2_397b), and thinking_budget.py then sees the output one
+  # token late (the forced newline / end token repeat until max_tokens).
+  gemma4_31b:
+    hf_id: google/gemma-4-31B-it
+    revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    served_name: gemma-4-31b-it
+    env: base
+    nnodes: 1
+    tp: 2
+    evals_per_server: 2
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: "--disable-overlap-schedule"
+    reasoning_parser: gemma4
+    thinking_budget: 4096
+    think_end_token: "<channel|>"   # thinking is <|channel>thought ... <channel|>, opened by the model itself
+    # enable_thinking as the string "true": the template treats it as true (the rendered prompts are byte-identical),
+    # but SGLang's gemma4 reasoning parser forces reasoning only when the value `is True`. Forced, a reply that does not
+    # open the thought channel (multi-turn IVP turns do that: the replies are plain <think>...</think><action>...</action>)
+    # went whole into reasoning_content and came back with empty content, ending the episode (8 smoke IVP episodes: 4);
+    # unforced, the channel is optional, as in the model's own response schema (tokenizer_config.json): replies that
+    # think parse exactly as before, the others are all content. The budget processor does not read this value.
+    chat:
+      max_tokens: 10000
+      chat_template_kwargs: {enable_thinking: "true"}
+    client: {timeout: 3600, max_concurrency: 32}
+    paper: "not in the paper; thinking (enable_thinking) with the budget of the paper's Qwen3.5 row (4096, max_tokens 10000)"
+
+  # Mistral Small 4 is served from Mistral's own checkpoint format (params.json + consolidated weights), which SGLang
+  # 0.5.13 selects when the model path names the model (dir_name); its config.json text model (mistral4) has no SGLang
+  # implementation.
+  mistral_small4:
+    hf_id: mistralai/Mistral-Small-4-119B-2603
+    revision: a11f36bebf709121056b1dbcc943d1c6afbe494d
+    served_name: mistral-small-4-119b-2603
+    dir_name: Mistral-Small-4-119B-2603
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: "--disable-overlap-schedule"
+    reasoning_parser: mistral
+    thinking_budget: 4096
+    think_end_token: "[/THINK]"     # [THINK] ... [/THINK], opened by the model itself
+    chat:
+      max_tokens: 10000
+      reasoning_effort: high        # the template takes none / high
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper; thinking (reasoning_effort high) with the budget of the paper's Qwen3.5 row (4096, max_tokens 10000)"
+
+  # Intern-S2: the Qwen3.5-397B architecture (same FP8 layout) with its own tokenizer (repository code)
+  interns2_397b:
+    hf_id: internlm/Intern-S2-397B-FP8
+    revision: 31b460c8ebb8bdda6f1d77651cfad7ab811910e3
+    served_name: intern-s2-397b
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    # Loading fix: the checkpoint stores linear_attn.in_proj_qkv / in_proj_z / out_proj of its 45 linear-attention
+    # layers as FP8 with 128 x 128 block scales (weight_scale_inv), but its config.json also lists the whole modules
+    # model.language_model.layers.N.linear_attn (45 of 675 entries) as not converted. SGLang 0.5.13 matches that list on
+    # module-path prefixes, so it served those 135 projections unquantised and dropped their scales: the first smoke
+    # logged "...linear_attn.in_proj_qkvz.weight_scale_inv not found in params_dict" (90 per rank) and the same for
+    # out_proj (45 per rank), and every reply was noise from the first token (96 of 96 calls ran to max_tokens).
+    # Removing the 45 entries (630 kept: the per-module BF16 entries, as in Qwen3.5-397B-FP8's list, and the norms)
+    # leaves 0 of the checkpoint's 94,404 2-D weights served differently from how they are stored (offline check with
+    # 0.5.13's matching rule). Weights, requests and prompts are unchanged. With the fix (LIMIT=8 check before the full
+    # run): no "weight_scale_inv not found" line; replies coherent (93 of 96 calls stop; the 3 at max_tokens are V2P
+    # replies that keep reasoning in the content after the forced end of thinking, as some do in the Qwen3.5-397B row).
+    quant_ignore_drop: 'model\.language_model\.layers\.\d+\.linear_attn'
+    reasoning_parser: qwen3
+    thinking_budget: 4096
+    chat:
+      max_tokens: 10000
+      chat_template_kwargs: {enable_thinking: true}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper; thinking with the budget of the paper's Qwen3.5 row (4096, max_tokens 10000)"
+
+  # Step-3.7-Flash: its template always opens <think>; effort low / medium / high. Expert parallelism 4 as in the model
+  # card: the FP8 experts (width 1280, 128 x 128 blocks) cannot be split 8 ways (160), 2 ways (640) they can.
+  step37flash:
+    hf_id: stepfun-ai/Step-3.7-Flash-FP8
+    revision: b3d7916fccac844cca050d7520f2aaa513f9a84f
+    served_name: step-3.7-flash
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: "--ep-size 4 --enable-multimodal"
+    reasoning_parser: step3p5
+    thinking_budget: 4096
+    chat:
+      max_tokens: 10000
+      reasoning_effort: medium
+      chat_template_kwargs: {reasoning_effort: medium}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper; thinking (effort medium) with the budget of the paper's Qwen3.5 row (4096, max_tokens 10000)"
+
+  # Command A+: thinking on by default (<|START_THINKING|> ... <|END_THINKING|>, answer in <|START_TEXT|> ... <|END_TEXT|>)
+  command_a_plus:
+    hf_id: CohereLabs/command-a-plus-05-2026-fp8
+    revision: b2773839a95560b2bf0443865b118d6debe2d1b5
+    served_name: command-a-plus-05-2026
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: "--disable-overlap-schedule"
+    reasoning_parser: cohere_command4
+    thinking_budget: 4096
+    think_end_token: "<|END_THINKING|>"
+    chat:
+      max_tokens: 10000
+      chat_template_kwargs: {reasoning: true}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "not in the paper; thinking (its default) with the budget of the paper's Qwen3.5 row (4096, max_tokens 10000)"
+
+  # ---------------------------------------------------------------- reasoning-effort settings (sensitivity study)
+  # The same weights, servers and context as the row their key starts with, and the same room for the reply; only the
+  # thinking setting differs. Defaults: qwen38_27b (thinking, effort medium) and qwen35_397b (thinking, budget 4096). The turn-budget
+  # study runs those two defaults with OW_CONFIG=view_agent/eval/configs/scannet_ivp_turn_budget.yaml.
+  qwen38_27b_nothink:
+    hf_id: Qwen/Qwen3.8-27B
+    revision: 37561816e66b5b9153b1b64c10968c18c1e6f4a0
+    served_name: qwen3.8-27b
+    env: base
+    nnodes: 1
+    tp: 2
+    evals_per_server: 2
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: qwen3
+    chat:
+      max_tokens: 32768
+      reasoning_effort: medium
+      chat_template_kwargs: {enable_thinking: false, preserve_thinking: false, reasoning_effort: medium}
+    client: {timeout: 3600, max_concurrency: 32}
+    paper: "not in the paper; thinking off (the template's empty think block), otherwise qwen38_27b"
+
+  qwen38_27b_xhigh:
+    hf_id: Qwen/Qwen3.8-27B
+    revision: 37561816e66b5b9153b1b64c10968c18c1e6f4a0
+    served_name: qwen3.8-27b
+    env: base
+    nnodes: 1
+    tp: 2
+    evals_per_server: 2
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: qwen3
+    # xhigh only in chat_template_kwargs: SGLang's request schema takes none / low / medium / high / max as the
+    # reasoning_effort field, while it hands the chat_template_kwargs value to the template unchanged
+    chat:
+      max_tokens: 32768
+      chat_template_kwargs: {enable_thinking: true, preserve_thinking: false, reasoning_effort: xhigh}
+    client: {timeout: 3600, max_concurrency: 32}
+    paper: "not in the paper; the template's highest effort (xhigh, also its default), otherwise qwen38_27b"
+
+  qwen35_397b_nothink:
+    hf_id: Qwen/Qwen3.5-397B-A17B-FP8
+    revision: ea5b4f81096f3901c91dea97f81324302495781d
+    served_name: qwen3.5-397b-a17b
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: qwen3
+    # no thinking_budget: with thinking off the budget processor would close a think block that is not open
+    chat:
+      max_tokens: 10000
+      chat_template_kwargs: {enable_thinking: false}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "the paper's model with reasoning off; max_tokens of its row (10000)"
+
+  qwen35_397b_budget16k:
+    hf_id: Qwen/Qwen3.5-397B-A17B-FP8
+    revision: ea5b4f81096f3901c91dea97f81324302495781d
+    served_name: qwen3.5-397b-a17b
+    env: base
+    nnodes: 1
+    tp: 8
+    evals_per_server: 8
+    context_length: 65536
+    mem_fraction: 0.85
+    attention_backend: ""
+    sglang_args: ""
+    reasoning_parser: qwen3
+    thinking_budget: 16384
+    chat:
+      max_tokens: 22288      # the budget + the 5904 tokens its row leaves for the reply (10000 - 4096)
+      chat_template_kwargs: {enable_thinking: true}
+    client: {timeout: 3600, max_concurrency: 24}
+    paper: "the paper's model with a 4x thinking budget (16384); same room for the reply as its row"

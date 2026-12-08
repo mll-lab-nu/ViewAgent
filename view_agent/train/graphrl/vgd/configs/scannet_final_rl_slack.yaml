@@ -1,0 +1,15 @@
+# Final RL only (schedule.iterations: 0), from the start model VGD_BASE_MODEL, with the IVP env's success_slack set:
+# answers that copy the printed pose (4 / 2 decimals) of a view on the inclusive 0.5 m / 30 deg boundary are graded a
+# success (the printed rounding can move them ~0.09 mm outside, beyond the 1e-6 guard). The slack reaches the RL
+# reward and the dev-subset selection through the env config; evaluate with the same key on the IVP env.
+# Everything else is the main method's final RL (base.yaml: PPO, plateau stop after 200 steps without a better
+# dev-100 success, validation every 20 steps, 1000 steps at most).
+#   VGD_BASE_MODEL=<round-2 SFT checkpoint> python -m view_agent.train.graphrl.vgd.controller \
+#       --config view_agent/train/graphrl/vgd/configs/scannet_final_rl_slack.yaml
+inherit: scannet_main_method.yaml
+experiment: {name: scannet_final_rl_slack}
+schedule: {iterations: 0, final_rl: true}
+env:
+  config:
+    protocol: paper
+    success_slack: [0.001, 0.01]

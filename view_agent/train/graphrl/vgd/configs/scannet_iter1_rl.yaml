@@ -1,0 +1,4 @@
+# Ablation (Table 3 "1 iter + RL"): one exploration/distillation round, then the final PPO stage.
+inherit: base.yaml
+experiment: {name: scannet_iter1_rl}
+schedule: {iterations: 1}

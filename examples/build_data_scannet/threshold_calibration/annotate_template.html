@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Same place? View-pair annotation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --fg: #1d1d1f; --muted: #6b6b70; --line: #d9d9de; --accent: #1f5fbf; --bg: #fafafa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
+         "Microsoft YaHei", sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  h2 { font-size: 17px; margin: 20px 0 8px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  input[type=text] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; width: 220px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: #fff;
+           cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .views { display: flex; gap: 18px; justify-content: center; margin: 14px 0 8px; }
+  figure { margin: 0; text-align: center; }
+  figure img { width: 384px; height: 384px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+               image-rendering: auto; }
+  figcaption { font-weight: 600; margin-top: 4px; }
+  .question { text-align: center; font-size: 17px; font-weight: 600; margin: 6px 0 12px; }
+  .answers { display: flex; gap: 14px; justify-content: center; }
+  .answers button { min-width: 200px; padding: 12px 18px; font-size: 16px; }
+  .answers button.chosen { outline: 3px solid var(--accent); }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #fff3cd; border: 1px solid #f0d58c;
+         font-size: 13px; }
+  .progress { height: 6px; background: #ececf0; border-radius: 3px; overflow: hidden; margin: 6px 0 2px; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; }
+  .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 13px;
+        background: #fff; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  .hidden { display: none; }
+  .zh { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  @media (max-width: 860px) { figure img { width: 44vw; height: 44vw; } }
+</style>
+</head>
+<body>
+<main>
+
+<section id="start" class="panel">
+  <h1>Do two views show the same place?</h1>
+  <p>Each screen shows two images rendered from a 3D scan of an indoor room. Decide whether they show <b>the same
+    place</b>: answer <b>Same place</b> if the two images show the same part of the room from approximately the same
+    viewpoint, so that someone asked to go to where one image was taken would accept the other image's position and
+    viewing direction as having arrived there. Otherwise answer <b>Different place</b>.</p>
+  <ul>
+    <li>Judge the viewpoint: where the camera stands and where it looks. Seeing some of the same objects is not
+      enough if they are seen from a clearly different position, distance or direction.</li>
+    <li>White areas are parts the scan does not cover; ignore them as such, but they still tell you where the camera
+      looks.</li>
+    <li>There is no time limit; most people take a few seconds per screen. Go with your first considered judgment.
+      If you are unsure, still choose an answer and tick <i>unsure</i>.</li>
+    <li>The first <span id="n_practice">4</span> screens are practice and are not analysed. Then come
+      <span id="n_trials">110</span> screens (some images may appear twice). It takes about
+      <span id="minutes">20-25</span> minutes.</li>
+    <li>Keys: <kbd>F</kbd> same place, <kbd>J</kbd> different place, <kbd>U</kbd> unsure on/off,
+      <kbd>Backspace</kbd> previous screen. Your answers are saved in this browser as you go; you can close the page and
+      resume later in the same browser.</li>
+    <li>At the end, press <b>Download results</b> and send the downloaded file to the study coordinator.</li>
+  </ul>
+  <div class="zh">
+    <p><b>中文说明：</b>每屏两张图，来自同一个室内扫描场景的渲染。请判断两张图是否是<b>同一个地方</b>：如果两张图从大致相同的位置、
+      朝大致相同的方向，拍到房间的同一部分，也就是让人"走到其中一张图的拍摄位置"，他站在另一张图的位置和朝向上也算到了，就选
+      <b>Same place（同一个地方）</b>；否则选 <b>Different place（不同的地方）</b>。</p>
+    <ul>
+      <li>看视角（相机站在哪、朝哪看）。只是看到一些相同的物体还不够，如果是从明显不同的位置、距离或方向看到的，选"不同"。</li>
+      <li>白色区域是扫描没有覆盖的部分，本身不说明什么，但仍能帮助判断相机朝向。</li>
+      <li>不限时，一般每屏几秒。拿不准也请选一个答案，并勾选 unsure（不确定）。</li>
+      <li>前几屏是练习，不计入分析。全程约 20–25 分钟。答案会自动保存在本浏览器里，可以中途关闭、之后用同一浏览器继续。</li>
+      <li>结束时点 <b>Download results</b>，把下载的文件发给研究负责人。</li>
+    </ul>
+  </div>
+  <h2>Your annotator ID</h2>
+  <div class="row">
+    <input id="annotator" type="text" placeholder="e.g. your initials" autocomplete="off">
+    <button id="begin" class="primary">Start</button>
+    <span id="resume_note" class="muted"></span>
+  </div>
+  <p class="muted" style="margin-top:14px">Page version <span id="version"></span></p>
+</section>
+
+<section id="trial" class="hidden">
+  <div class="bar">
+    <div><span id="label"></span> <span id="practice_tag" class="tag hidden">practice</span></div>
+    <div class="muted"><span id="counter"></span></div>
+  </div>
+  <div class="progress"><div id="progress"></div></div>
+  <div class="views">
+    <figure><img id="img_left" alt="View 1"><figcaption>View 1</figcaption></figure>
+    <figure><img id="img_right" alt="View 2"><figcaption>View 2</figcaption></figure>
+  </div>
+  <div class="question">Do these two views show the same place?</div>
+  <div class="answers">
+    <button id="btn_same">Same place <kbd>F</kbd></button>
+    <button id="btn_diff">Different place <kbd>J</kbd></button>
+  </div>
+  <div class="footer">
+    <button id="btn_prev">&larr; Previous</button>
+    <label><input id="unsure" type="checkbox"> unsure <kbd>U</kbd></label>
+    <button id="btn_download_mid">Download results</button>
+  </div>
+</section>
+
+<section id="interlude" class="panel hidden">
+  <h1>Practice done</h1>
+  <p>The study begins now. The same question on every screen.</p>
+  <button id="btn_continue" class="primary">Continue</button>
+</section>
+
+<section id="done" class="panel hidden">
+  <h1>Thank you!</h1>
+  <p>You answered <span id="n_answered"></span> screens. Press the button below and send the downloaded file
+    (<code id="fname"></code>) to the study coordinator.</p>
+  <p>点下面的按钮下载结果文件，发给研究负责人。</p>
+  <div class="row">
+    <button id="btn_download_end" class="primary">Download results</button>
+    <button id="btn_review">&larr; Back to the last screen</button>
+  </div>
+</section>
+
+</main>
+<script>
+const DATA = /*__DATA__*/;
+
+// ---- seeded shuffling: the same annotator ID always gets the same order and sides --------------------------
+function xmur3(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+                       return (h ^= h >>> 16) >>> 0; };
+}
+function mulberry32(a) {
+  return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+                       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildTrials(annotator) {
+  const rnd = mulberry32(xmur3(annotator + "|" + DATA.version)());
+  const practice = DATA.items.filter(it => it.practice).map(it => it.id);
+  const study = shuffle(DATA.items.filter(it => !it.practice).map(it => it.id), rnd);
+  const half = Math.floor(study.length / 2);
+  for (const r of DATA.repeats) {            // a repeated item is first shown in the first half
+    const i = study.indexOf(r);
+    if (i >= half) {
+      const free = [];
+      for (let j = 0; j < half; j++) if (!DATA.repeats.includes(study[j])) free.push(j);
+      const j = free[Math.floor(rnd() * free.length)];
+      [study[i], study[j]] = [study[j], study[i]];
+    }
+  }
+  const seq = study.map(id => ({ id: id, repeat: false }));
+  for (const r of DATA.repeats) {           // a repeat comes >= 20 screens after the first showing, in the last 40%
+    const first = seq.findIndex(t => t.id === r && !t.repeat);
+    const lo = Math.min(seq.length, Math.max(first + 20, Math.floor(seq.length * 0.6)));
+    seq.splice(lo + Math.floor(rnd() * (seq.length - lo + 1)), 0, { id: r, repeat: true });
+  }
+  const trials = practice.map(id => ({ id: id, practice: true, repeat: false }))
+    .concat(seq.map(t => ({ id: t.id, practice: false, repeat: t.repeat })));
+  for (const t of trials) t.target_side = rnd() < 0.5 ? "left" : "right";
+  for (const t of trials) if (t.repeat) {    // shown the other way round the second time
+    const f = trials.find(u => u.id === t.id && !u.repeat && !u.practice);
+    t.target_side = f.target_side === "left" ? "right" : "left";
+  }
+  return trials;
+}
+
+const ITEM = Object.fromEntries(DATA.items.map(it => [it.id, it]));
+const $ = id => document.getElementById(id);
+let S = null;            // state: {annotator, version, trials, answers, cur, started_at, finished_at, downloaded}
+let shownAt = 0;
+
+function key(annotator) { return "same-place:" + DATA.version + ":" + annotator; }
+function save() { localStorage.setItem(key(S.annotator), JSON.stringify(S)); }
+function nPractice() { return S.trials.filter(t => t.practice).length; }
+
+function show(id) { for (const s of ["start", "trial", "interlude", "done"]) $(s).classList.toggle("hidden", s !== id); }
+
+function render() {
+  const t = S.trials[S.cur], it = ITEM[t.id], np = nPractice();
+  const nStudy = S.trials.length - np;
+  $("practice_tag").classList.toggle("hidden", !t.practice);
+  $("label").textContent = t.practice ? "Practice " + (S.cur + 1) + " of " + np : "Screen " + (S.cur - np + 1) + " of " + nStudy;
+  const answered = Object.keys(S.answers).length;
+  $("counter").textContent = answered + " answered";
+  $("progress").style.width = (100 * answered / S.trials.length) + "%";
+  const left = t.target_side === "left" ? it.target : it.answer, right = t.target_side === "left" ? it.answer : it.target;
+  let loaded = 0;
+  const onload = () => { if (++loaded === 2) shownAt = performance.now(); };
+  $("img_left").onload = onload; $("img_right").onload = onload;
+  $("img_left").src = left; $("img_right").src = right;
+  const a = S.answers[S.cur];
+  $("btn_same").classList.toggle("chosen", !!a && a.label === "same");
+  $("btn_diff").classList.toggle("chosen", !!a && a.label === "different");
+  $("unsure").checked = !!a && a.unsure;
+  $("btn_prev").disabled = S.cur === 0;
+  show("trial");
+}
+
+function answer(label) {
+  const t = S.trials[S.cur];
+  S.answers[S.cur] = { trial: S.cur, item: t.id, practice: t.practice, repeat: t.repeat, target_side: t.target_side,
+                       label: label, unsure: $("unsure").checked, rt_ms: Math.round(performance.now() - shownAt),
+                       at: new Date().toISOString(), revised: S.answers[S.cur] ? true : false };
+  S.downloaded = false;
+  const wasLastPractice = t.practice && S.cur === nPractice() - 1;
+  S.cur = Math.min(S.cur + 1, S.trials.length);
+  if (S.cur === S.trials.length) { S.finished_at = S.finished_at || new Date().toISOString(); save(); finish(); return; }
+  save();
+  if (wasLastPractice && !S.answers[S.cur]) { show("interlude"); return; }
+  render();
+}
+
+function finish() {
+  $("n_answered").textContent = Object.values(S.answers).filter(a => !a.practice).length;
+  $("fname").textContent = filename();
+  show("done");
+}
+
+function filename() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const safe = S.annotator.replace(/[^A-Za-z0-9_-]+/g, "_");
+  return "same_place_" + safe + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
+}
+
+function download() {
+  const out = { study: "threshold_calibration", version: DATA.version, annotator: S.annotator,
+                started_at: S.started_at, finished_at: S.finished_at || null, saved_at: new Date().toISOString(),
+                n_trials: S.trials.length, trials: S.trials,
+                answers: Object.values(S.answers).sort((a, b) => a.trial - b.trial),
+                user_agent: navigator.userAgent, screen: [screen.width, screen.height, window.devicePixelRatio] };
+  const blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename(); document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  S.downloaded = true; save();
+}
+
+function begin() {
+  const id = $("annotator").value.trim();
+  if (!id) { $("annotator").focus(); return; }
+  const prev = localStorage.getItem(key(id));
+  if (prev) { S = JSON.parse(prev); }
+  else { S = { annotator: id, version: DATA.version, trials: buildTrials(id), answers: {}, cur: 0,
+               started_at: new Date().toISOString(), finished_at: null, downloaded: false }; save(); }
+  if (S.cur >= S.trials.length) finish(); else render();
+}
+
+$("version").textContent = DATA.version;
+$("n_practice").textContent = DATA.items.filter(it => it.practice).length;
+$("n_trials").textContent = DATA.items.filter(it => !it.practice).length + DATA.repeats.length;
+$("annotator").addEventListener("input", () => {
+  const id = $("annotator").value.trim(), prev = id && localStorage.getItem(key(id));
+  $("resume_note").textContent = prev ? "saved answers found for this ID: Start resumes them" : "";
+});
+$("annotator").addEventListener("keydown", e => { if (e.key === "Enter") begin(); });
+$("begin").onclick = begin;
+$("btn_same").onclick = () => answer("same");
+$("btn_diff").onclick = () => answer("different");
+$("btn_prev").onclick = () => { if (S.cur > 0) { S.cur--; save(); render(); } };
+$("btn_continue").onclick = render;
+$("btn_download_mid").onclick = download;
+$("btn_download_end").onclick = download;
+$("btn_review").onclick = () => { S.cur = S.trials.length - 1; render(); };
+document.addEventListener("keydown", e => {
+  if ($("trial").classList.contains("hidden") || e.target.tagName === "INPUT" && e.target.type === "text") return;
+  if (e.key === "f" || e.key === "F") answer("same");
+  else if (e.key === "j" || e.key === "J") answer("different");
+  else if (e.key === "u" || e.key === "U") $("unsure").checked = !$("unsure").checked;
+  else if (e.key === "Backspace") { e.preventDefault(); $("btn_prev").click(); }
+});
+window.addEventListener("beforeunload", e => {
+  if (S && !S.downloaded && Object.keys(S.answers).length) { e.preventDefault(); e.returnValue = ""; }
+});
+</script>
+</body>
+</html>

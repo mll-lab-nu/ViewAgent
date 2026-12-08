@@ -1,0 +1,61 @@
+# P2V, V2P and IVP on the AI2-THOR test split (paper App. F.1, Table 31) under the
+# paper protocol: 256x256 renders, the default action space, 0.5 m / 30 deg, inclusive
+# scoring, 10 IVP turns with <= 4 actions per turn.
+#
+#   AI2THOR_CORPUS=<corpus> AI2THOR_RENDER_URL=http://127.0.0.1:<port> \
+#     python -m view_agent.eval --config view_agent/eval/configs/ai2thor_test.yaml
+#   python -m view_agent.eval.paper_table <dump_dir> --short_by gt_len     # Table 31: Short = GT <= 2 actions
+#
+# The corpus is built by generate_view_pairs --corpus ai2thor_zup --profile paper_ai2thor (Z-up
+# world, the ScanNet camera controller), so P2V / V2P are the scene-agnostic MCQ envs and IVP is
+# Ai2ThorZupIVP against an AI2-THOR render service (view_agent.envs.ai2thor._common.service;
+# 127.0.0.1, one resident Unity process per test scene, Vulkan or lavapipe backend).
+# n_envs / seed must equal the test row count (252): seed [1, N, 1] visits every row once.
+defaults:
+  - _base
+
+eval_tag: ${oc.env:EVAL_TAG,qwen2.5-vl-7b-instruct}
+corpus: ${oc.env:AI2THOR_CORPUS,${fileroot}/data/ai2thor}
+
+envs:
+  - name: Ai2ThorP2V
+    n_envs: 252
+    tag_id: ai2thor_p2v
+    seed: [1, 252, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/path_to_view_test.jsonl
+      image_size: [256, 256]
+      format: action_legacy
+      is_snap_every_step: false
+
+  - name: Ai2ThorV2P
+    n_envs: 252
+    tag_id: ai2thor_v2p
+    seed: [1, 252, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/view_to_path_test.jsonl
+      image_size: [256, 256]
+      format: action_legacy
+      is_snap_every_step: false
+
+  - name: Ai2ThorZupIVP
+    n_envs: 252
+    tag_id: ai2thor_ivp
+    seed: [1, 252, 1]
+    split: test
+    max_turns: 10
+    harness: concat
+    config:
+      protocol: paper
+      jsonl_path: ${corpus}/interactive_view_planning_test.jsonl
+      client_url: ${oc.env:AI2THOR_RENDER_URL,http://127.0.0.1:8822}
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/ai2thor_test
+  default_max_turns: 10

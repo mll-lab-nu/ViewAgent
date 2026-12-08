@@ -1,0 +1,38 @@
+# IVP at turn budgets B = 20 and B = 30 (the turn-budget study, Sec. 3.2): the same test rows and protocol as the IVP
+# entry of scannet_test.yaml, with only the turn budget raised, for the runner and for the environment (so the system
+# prompt states 20 / 30 turns and the answer may come on any of them). B = 10 is scannet_test.yaml's IVP entry.
+#
+#   python -m view_agent.eval --config view_agent/eval/configs/scannet_ivp_turn_budget.yaml
+defaults:
+  - _base
+
+envs:
+  - name: ScanNetIVP
+    n_envs: 530
+    tag_id: scannet_ivp_b20
+    seed: [1, 530, 1]
+    split: test
+    max_turns: 20
+    harness: concat
+    config:
+      protocol: paper
+      max_turns: 20                  # the protocol's 10 turns including the answer -> 20
+      jsonl_path: ${corpus}/interactive_view_planning_test.jsonl
+      client_url: ${oc.env:RENDER_URL,https://localhost:8813}
+
+  - name: ScanNetIVP
+    n_envs: 530
+    tag_id: scannet_ivp_b30
+    seed: [1, 530, 1]
+    split: test
+    max_turns: 30
+    harness: concat
+    config:
+      protocol: paper
+      max_turns: 30                  # -> 30
+      jsonl_path: ${corpus}/interactive_view_planning_test.jsonl
+      client_url: ${oc.env:RENDER_URL,https://localhost:8813}
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet_ivp_turn_budget
+  default_max_turns: 30

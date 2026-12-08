@@ -1,0 +1,42 @@
+# Shared settings of the evaluations in this repository's default setting (the paper's protocol on
+# Habitat-Sim renders at a native 256x256, the default action space without roll).
+#
+# Model: any OpenAI-compatible server; by default a local SGLang server started with
+#   python -m view_agent.eval.serve --name qwen2.5-vl-7b-instruct --gpus 7 --dp 1 --port 8311 \
+#       --mem-fraction-static 0.7 $VIEWAGENT_ROOT/models/Qwen2.5-VL-7B-Instruct
+# (options before the model path: serve.py's trailing REMAINDER swallows anything after it)
+# (examples/eval_zero_shot/run_base_model.sh does serve + eval + stop).
+#
+# Data: ${corpus} is the corpus root (SCANNET_CORPUS); override `corpus=<dir>` on the
+# command line to point at another corpus with the same file names, e.g. the 512-pixel
+# viewsuite15k-habitat corpus (rendered at 256 with its K rescaled).
+defaults:
+  - ../../../VAGEN/vagen/configs/eval_default
+
+fileroot: ${oc.env:VIEWAGENT_ROOT}
+eval_tag: ${oc.env:EVAL_TAG,qwen2.5-vl-7b-instruct}
+corpus: ${oc.env:SCANNET_CORPUS,${fileroot}/data/scannet}
+
+# The paper's evaluation decoding (public ViewAgent examples/evaluation/eval_default.yaml):
+# greedy, top_p 1, 1024 new tokens per call. No OpenRouter `reasoning` block for a local server.
+default_chat_config:
+  temperature: 0.0
+  top_p: 1.0
+  max_tokens: 1024
+
+run:
+  backend: openrouter            # VAGEN's single backend: OpenAI chat format, pointed at the local server
+  base_seed: 0
+  max_concurrent_jobs: 64
+  resume: skip_completed
+  live_summary: true
+
+backends:
+  openrouter:
+    base_url: ${oc.env:OPENAI_BASE_URL,http://127.0.0.1:8311/v1}
+    api_key: EMPTY
+    model: ${oc.env:SERVED_MODEL,qwen2.5-vl-7b-instruct}
+    max_concurrency: 32
+    max_retries: 6
+    min_backoff: 0.5
+    max_backoff: 8.0

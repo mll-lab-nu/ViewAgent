@@ -1,0 +1,119 @@
+# View Graph Distillation -- main method (paper Sec. 4.1 / 5.1, App. C), paper-era protocol.
+# Every experiment config inherits this file and overrides a few keys. ${VAR:-default} reads
+# the environment (resolved by the controller; the resolved copy is <exp>/config.yaml).
+#
+#   python -m view_agent.train.graphrl.vgd.controller --config configs/scannet_main_method.yaml
+#   python -m view_agent.train.graphrl.vgd.controller --config configs/scannet_main_method.yaml cluster.nnodes=1 rl.steps=2
+experiment:
+  name: scannet_main_method      # each experiment config sets its own name (= its file name)
+  root: ${VGD_EXP_ROOT:-exps/vgd} # the run lives in <root>/<name> (or experiment.dir if set)
+
+# relative defaults are relative to the directory the controller runs in (the repo root); data paths are made
+# absolute when the config is finalized, the model path is passed on as given (use an absolute VGD_BASE_MODEL)
+model: ${VGD_BASE_MODEL:-models/Qwen2.5-VL-7B-Instruct}
+
+cluster:
+  nnodes: ${NNODES:-2}
+  gpus_per_node: ${GPUS_PER_NODE:-8}
+  sft_launcher: auto            # auto (ray if nnodes > 1) | local | ray
+  vagen_python: ${VAGEN_PY:-python3}
+  # nnodes > 1 with node-local experiment dirs (multi-node launcher layout): driver files read on
+  # every node are replicated with sync_cmd ("{paths}" = quoted paths); default: the launcher's
+  # `python $MN_HELPER sync`. Set shared_storage: true when the experiment dir is shared.
+  sync_cmd: null
+  shared_storage: false
+
+data:
+  # the ScanNet corpus of examples/build_data_scannet (``protocol: paper`` rows at 256 px):
+  # train 3,419 pairs (the RL environments), dev 378 pairs, test 530 pairs
+  train_jsonl: ${VGD_TRAIN_JSONL:-data/scannet/interactive_view_planning_train.jsonl}
+  dev_jsonl: ${VGD_DEV_JSONL:-data/scannet/interactive_view_planning_dev.jsonl}
+  # fixed 100-pair IVP dev subset for checkpoint selection (App. C.7): sample_ids in the file
+  # (seeded shuffle of the 378 dev rows, first 100); null = draw dev_subset rows with the seed
+  dev_subset_file: ${VGD_DEV_SUBSET_FILE:-configs/scannet_dev100.json}
+  dev_subset: 100
+  dev_subset_seed: 0
+  dataset_root: null            # image paths relative to the jsonl dir when null
+  client_url: ${VGD_CLIENT_URL:-}   # render service (https://<host>:8813; self-signed: RENDER_TLS_NO_VERIFY=1)
+  client_url_file: ${VGD_CLIENT_URL_FILE:-client_url.txt}   # used when client_url is empty
+
+env:
+  # ScanNetIVP (PaperIVP) + VAGEN concat harness + <think>..</think><action>a|b</action>
+  class: view_agent.envs.scannet.scannet_ivp.env.ScanNetIVP
+  registry_name: ScanNetIVP
+  record_registry_name: ScanNetIVPRecord
+  response_length_per_turn: 800  # 10 x 800 + 9 observations x ~176 tokens < max_response_length 10000
+  config:
+    # PAPER_PROTOCOL (view_agent/envs/_common/ivp_paper.py): the 10 actions of the default action space (no
+    # roll), 0.5 m / 30 deg, snapping, pitch clamp +-60, <= 4 actions per turn (answer included;
+    # more = format error, nothing runs), 10 turns incl. the answer, success within 0.5 m AND
+    # 30 deg inclusive, reward 1[success] + 0.1 format (Eq. 2), native 256x256 renders.
+    # Keys added here override the preset (jsonl_path / client_url are filled per stage).
+    protocol: paper
+
+schedule:
+  iterations: 3                  # rounds of (RL 60 steps -> graph -> SFT 3 epochs)
+  final_rl: true                 # then PPO without distillation, best checkpoint on the dev subset
+  reuse_iteration0_from: null    # experiment dir whose iteration-0 RL model + graph snapshot to reuse
+
+variant: graph                   # graph | traj_relabel | random_graph | success_only
+
+distill:
+  generators: [planning, view_diff, view_diff_mcq]
+  accumulate: true               # persistent graph across rounds (App. C.5)
+  record_rl: null                # record RL episodes (null: when the variant needs them)
+  min_record_fraction: 0.95      # a round must deliver >= this share of its steps x batch x n episodes
+  think: template                # template | none (App. C.10: the reasoning form did not matter)
+  seed: 42
+  edge_validity: true
+  graph:
+    merge_pos_m: 0.25            # merge if position < 0.25 m AND rotation < 15 deg
+    merge_rot_deg: 15.0
+    image_size: [256, 256]
+    filter: {void_threshold: 0.7, std_threshold: 10.0, void_color: 255, void_tolerance: 5}
+  planning:      {min_len: 3, max_len: 5, per_scene: 20, oversample: 10, balanced: false, inexact: drop}
+  view_diff:     {min_len: 2, max_len: 5, per_scene: 15, oversample: 5, balanced: true, label: unified}
+  view_diff_mcq: {min_len: 2, max_len: 5, per_scene: 15, oversample: 5, balanced: true, label: unified}
+  daemon_interval_s: 120         # background graph merging during RL
+  random_collect:                # random_graph variant only
+    episodes_per_iter: 7680      # = 60 steps x 128 episodes (the RL stage's collection budget)
+    min_actions: 1
+    max_actions: 4
+    concurrency: 64
+    seed: 1234
+
+rl:                              # Table 17 (iterations 0-2)
+  algo: ppo
+  steps: 60
+  train_batch: 128
+  mini_batch: 128
+  micro_batch_per_gpu: 2
+  actor_lr: 1.0e-6
+  critic_lr: 1.0e-5
+  max_prompt_length: 4000        # measured at 256 px: prompt 1,075 tokens, 83 tokens per image
+  max_response_length: 10000
+  gpu_memory_utilization: 0.6
+  max_num_batched_tokens: 32768
+  save_freq: 20
+  test_freq: 20
+  val_before_train: true
+  extra: []                      # raw hydra overrides
+
+final_rl:                        # "to convergence": long PPO stage, best dev-subset checkpoint
+  algo: ppo
+  steps: 1000
+  test_freq: 20                  # = save_freq: every validated step has weights to keep
+  save_freq: 20
+  save_best: true                # ckpt_keeper: best validated step -> final_rl/best_hf
+  select_metric: success         # dev-100 success rate (reward breaks ties) | reward
+  # Plateau stop (decided for these runs): stop when the dev-100 metric has not
+  # improved for this many steps (step 0 = the input model counts) and keep the best step; steps is
+  # the cap. null = run all steps. Final RL only: the rounds keep their fixed 60 steps.
+  plateau_patience_steps: 200
+
+sft:                             # Table 18
+  epochs: 3
+  global_batch: 32               # 8 GPUs x 2 x 2 in the paper; grad accum follows the world size
+  grad_accum: null               # set 2 to keep the per-GPU recipe literally
+  deepspeed: ds_z2_config.json
+  overrides: {}                  # extra LLaMA-Factory keys

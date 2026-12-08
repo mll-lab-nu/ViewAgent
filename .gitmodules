@@ -1,0 +1,11 @@
+[submodule "VAGEN"]
+	path = VAGEN
+	url = https://github.com/mll-lab-nu/VAGEN.git
+	branch = main
+[submodule "view_agent/envs/habitat_gs/vendor/habitat-gs"]
+	path = view_agent/envs/habitat_gs/vendor/habitat-gs
+	url = https://github.com/zju3dv/habitat-gs
+[submodule "LLaMA-Factory"]
+	path = LLaMA-Factory
+	url = https://github.com/JamesKrW/LLaMA-Factory.git
+	branch = main

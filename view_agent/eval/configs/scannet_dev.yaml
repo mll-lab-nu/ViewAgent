@@ -1,0 +1,60 @@
+# P2V, V2P and IVP on the ScanNet DEV split (validation: nothing trains on it) under the protocol of
+# scannet_test.yaml -- ReAct, temperature 0 / top_p 1, 1024 new tokens per call, IVP paper concat, 10 turns
+# including the answer, <= 4 actions per turn, success within 0.5 m and 30 deg inclusive. Written for the
+# supervision-type ablation (paper Table 5 / Table 22, App. C.8), which compares checkpoints on validation subsets:
+#   P2V / V2P  every dev row, 378 each (App. C.7: "378 validation instances each for P2V and V2P")
+#   IVP        the fixed 100-pair dev subset the VGD runs validate on (App. C.7;
+#              view_agent/train/graphrl/vgd/configs/scannet_dev100.json)
+# ${corpus} is a dev-eval root built from the ScanNet corpus (examples/build_data_scannet):
+#   python examples/eval_checkpoint/dev_subset_corpus.py --corpus <corpus> --out <root>
+#   EVAL_CORPUS=<root> CONFIG=view_agent/eval/configs/scannet_dev.yaml MODEL_PATH=<hf dir> EVAL_TAG=<tag> \
+#     bash examples/eval_checkpoint/eval_data_parallel.sh
+# The root holds path_to_view_dev.jsonl / view_to_path_dev.jsonl (links to the corpus files),
+# interactive_view_planning_dev100.jsonl (the subset rows) and links to the scene directories.
+# n_envs / seed equal each file's row count: seed [1, N, 1] visits every row once (eval_data_parallel.sh /
+# data_parallel_shards.py plan the shards from the row count of each jsonl).
+defaults:
+  - _base
+
+envs:
+  - name: ScanNetP2V
+    n_envs: 378
+    tag_id: scannet_dev_p2v
+    seed: [1, 378, 1]
+    split: dev
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/path_to_view_dev.jsonl
+      image_size: [256, 256]
+      format: action_legacy          # App. A.6: <think>...</think><action>answer(x)</action>, think optional
+      is_snap_every_step: false      # prompt only: the paper's full P2V/V2P prompt has no rounding note
+
+  - name: ScanNetV2P
+    n_envs: 378
+    tag_id: scannet_dev_v2p
+    seed: [1, 378, 1]
+    split: dev
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${corpus}/view_to_path_dev.jsonl
+      image_size: [256, 256]
+      format: action_legacy
+      is_snap_every_step: false
+
+  - name: ScanNetIVP
+    n_envs: 100
+    tag_id: scannet_dev_ivp
+    seed: [1, 100, 1]
+    split: dev
+    max_turns: 10                    # runner budget = the env's (10 turns including the answer)
+    harness: concat                  # one growing conversation: the ViewAgent/paper protocol
+    config:
+      protocol: paper               # see view_agent/envs/_common/ivp_paper.py: PAPER_PROTOCOL
+      jsonl_path: ${corpus}/interactive_view_planning_dev100.jsonl
+      client_url: ${oc.env:RENDER_URL,https://localhost:8813}   # needs RENDER_TLS_NO_VERIFY=1 for the self-signed cert
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet_dev
+  default_max_turns: 10

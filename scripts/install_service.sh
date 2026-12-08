@@ -1,30 +1,21 @@
 #!/usr/bin/env bash
+# Install ViewAgent on a render-service host (no training stack).
+#
+#   bash scripts/install_service.sh scannet      # habitat-sim (the default backend)
+#   bash scripts/install_service.sh ai2thor
+#   bash scripts/install_service.sh habitat_gs   # builds habitat-gs; see its install_env.sh
+#
+# Thin dispatcher: each corpus owns its environment recipe under
+# view_agent/envs/<corpus>/scripts/install_env.sh.
 set -euo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-export VIEWSUITE_ROOT="${VIEWSUITE_ROOT:-${REPO_ROOT}}"
-
-cat > "${REPO_ROOT}/.env" <<EOF
-export VIEWSUITE_ROOT="${VIEWSUITE_ROOT}"
-EOF
-
-pip install -e "${REPO_ROOT}"
-pip install "huggingface-hub>=0.34.0,<1.0"
-
-echo ""
-echo "============================================================"
-echo "Done. Quick sanity check:"
-echo "============================================================"
-python - <<'PY'
-import importlib, sys
-mods = ["view_suite"]
-for m in mods:
-    try:
-        mod = importlib.import_module(m)
-        ver = getattr(mod, "__version__", "n/a")
-        print(f"  OK  {m:<14} {ver}")
-    except Exception as e:
-        print(f"  FAIL {m:<14} {type(e).__name__}: {e}")
-        sys.exit(1)
-PY
+export VIEWAGENT_ROOT="${VIEWAGENT_ROOT:-${REPO_ROOT}}"
+CORPUS="${1:?usage: install_service.sh <scannet|ai2thor|habitat_gs> [args...]}"
+shift
+[ -d "${REPO_ROOT}/view_agent/envs/${CORPUS}" ] || { echo "unknown corpus: ${CORPUS}" >&2; exit 2; }
+if [ ! -f "${REPO_ROOT}/.env" ]; then
+    sed "s#^export VIEWAGENT_ROOT=.*#export VIEWAGENT_ROOT=${VIEWAGENT_ROOT}#" "${REPO_ROOT}/.env.example" > "${REPO_ROOT}/.env"
+    echo "wrote ${REPO_ROOT}/.env from .env.example -- fill in the API keys there"
+fi
+exec bash "${REPO_ROOT}/view_agent/envs/${CORPUS}/scripts/install_env.sh" "$@"

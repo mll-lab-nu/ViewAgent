@@ -1,0 +1,31 @@
+# Main method on AI2-THOR (paper App. F.1: Table 31 and the AI2-THOR row of Table 4): Qwen2.5-VL-7B,
+# 3 x (PPO 60 steps -> persistent view graph -> distillation SFT 3 epochs), and NO final RL stage.
+#
+# Data: the AI2-THOR corpus of examples/build_data_ai2thor (generate_view_pairs --corpus ai2thor_zup --profile paper_ai2thor;
+# iTHOR, 120 scenes, scene-disjoint 84 / 18 / 18): train 1,176 IVP pairs (the RL environments),
+# dev 252 (checkpoint-free here: no final RL; the rounds validate on a seeded 100-row subset),
+# test 252. Env: Ai2ThorZupIVP = ScanNet's camera (the default action space, 0.5 m / 30 deg, snapping, pitch
+# clamp +-60, <= 4 actions per turn, 10 turns, inclusive success) in the right-handed Z-up world.
+# Renders: an AI2-THOR render service (view_agent.envs.ai2thor._common.service, CloudRendering on
+# Vulkan or lavapipe) with the train and dev scenes resident, at data.client_url.
+# Everything not set here is base.yaml (Tables 17 / 18).
+inherit: base.yaml
+experiment: {name: ai2thor_main_method}
+data:
+  # AI2THOR_CORPUS
+  train_jsonl: ${AI2THOR_CORPUS:-data/ai2thor}/interactive_view_planning_train.jsonl
+  dev_jsonl: ${AI2THOR_CORPUS:-data/ai2thor}/interactive_view_planning_dev.jsonl
+  dev_subset_file: null           # a seeded 100 of the 252 dev rows (App. C.7)
+  client_url: ${VGD_CLIENT_URL:-http://127.0.0.1:8823}
+env:
+  class: view_agent.envs.ai2thor.ai2thor_ivp.env.Ai2ThorZupIVP
+  registry_name: Ai2ThorZupIVP
+  record_registry_name: Ai2ThorZupIVPRecord
+  record_class: view_agent.train.graphrl.vgd.record_env_ai2thor.RecordingAi2ThorZupIVP   # random_collect (random_graph variant)
+schedule:
+  iterations: 3
+  final_rl: false
+rl:
+  extra:
+    - +env_registry.Ai2ThorZupIVP=view_agent.envs.ai2thor.ai2thor_ivp.env.Ai2ThorZupIVP
+    - +env_registry.Ai2ThorZupIVPRecord=view_agent.train.graphrl.vgd.record_env_ai2thor.RecordingAi2ThorZupIVP

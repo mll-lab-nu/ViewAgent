@@ -1,0 +1,3 @@
+# Main method: 3 x (PPO 60 steps -> persistent view graph -> distillation SFT 3 epochs) -> final PPO.
+inherit: base.yaml
+experiment: {name: scannet_main_method}

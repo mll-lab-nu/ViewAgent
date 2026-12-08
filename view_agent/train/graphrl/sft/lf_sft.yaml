@@ -1,0 +1,53 @@
+# LLaMA-Factory full-parameter SFT of Qwen3-VL-8B-Instruct on one HER-final dataset.
+# Four L40S (46 GB), one run at a time: DeepSpeed ZeRO-3 with optimizer offload to host
+# RAM (~130 GB per run, so two runs do not fit in 372 GB); the vision tower and projector
+# stay frozen (LLaMA-Factory's default for VLMs), the LLM trains.
+# Filled per run by launch_sft.sh: __DATASET__, __DATASET_DIR__, __OUTPUT_DIR__.
+### model
+model_name_or_path: __BASE_MODEL__
+template: qwen3_vl_nothink
+trust_remote_code: true
+image_max_pixels: 65536          # frames are 256x256 already; never upscale
+image_min_pixels: 4096
+
+### method
+stage: sft
+do_train: true
+finetuning_type: full
+freeze_vision_tower: true
+freeze_multi_modal_projector: true
+freeze_language_model: false
+deepspeed: __DS_CONFIG__
+
+### dataset
+dataset: __DATASET__
+dataset_dir: __DATASET_DIR__
+media_dir: __ROOT__
+cutoff_len: 8192
+overwrite_cache: true
+preprocessing_num_workers: 16
+dataloader_num_workers: 4
+
+### output
+output_dir: __OUTPUT_DIR__
+logging_steps: 10
+save_strategy: steps
+save_steps: 170
+save_total_limit: 1              # only the latest checkpoint stays (resumable); the final model is saved separately
+save_only_model: true
+plot_loss: true
+overwrite_output_dir: true
+report_to: none
+
+### train
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4     # 4 GPUs x 1 x 4 = 16 rows per update
+max_steps: 510                     # equal update budget for both runs (~1 pass over 8,173 rows)
+learning_rate: 1.0e-5
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.01
+bf16: true
+gradient_checkpointing: true
+ddp_timeout: 180000000
+seed: 0

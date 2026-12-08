@@ -1,0 +1,54 @@
+# ScanNet test split: P2V, V2P (single turn, no service) and IVP (needs the render service,
+# URL in $VIEWAGENT_ROOT/client_url.txt). Model and backend come from _base.yaml; override on the CLI.
+#
+#   python -m view_agent.eval --config view_agent/eval/configs/suite/scannet_test.yaml \
+#       backends.openrouter.model=google/gemini-3.8-flash
+#
+# seed [1, N, 1] with n_envs = N covers every test row exactly once (the env indexes rows
+# as seed % N, so N wraps onto row 0). N is the test jsonl line count.
+defaults:
+  - _base
+
+envs:
+  - name: ScanNetP2V
+    n_envs: 300
+    tag_id: scannet_p2v
+    seed: [1, 300, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${fileroot}/data/viewagent15k_scannet/path_to_view_test.jsonl
+      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      format: answer
+
+  - name: ScanNetV2P
+    n_envs: 300
+    tag_id: scannet_v2p
+    seed: [1, 300, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${fileroot}/data/viewagent15k_scannet/view_to_path_test.jsonl
+      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      format: answer
+
+  - name: ScanNetIVP
+    n_envs: 300
+    tag_id: scannet_ivp
+    seed: [1, 300, 1]
+    split: test
+    max_turns: 10
+    harness: concat                 # one growing conversation (the ViewAgent protocol)
+    response_length_per_turn: 32768  # becomes max_tokens; see _base.yaml
+    config:
+      jsonl_path: ${fileroot}/data/viewagent15k_scannet/interactive_view_planning_test.jsonl
+      client_url_file_path: ${fileroot}/client_url.txt
+      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      format: action_legacy      # <think>..</think><action>..</action>, answer(...): the released checkpoints\' format
+      max_turns: 10
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet
+  default_max_turns: 10

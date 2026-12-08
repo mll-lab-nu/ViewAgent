@@ -1,0 +1,52 @@
+# Main method on Habitat-GS (the paper's App. F.2 corpus in the default setting). The paper trains nothing on
+# Habitat-GS; this run applies the ScanNet main recipe unchanged -- 3 x (PPO 60 steps -> persistent
+# view graph -> distillation SFT 3 epochs) -> final PPO with the plateau stop (200 steps without a
+# new dev-100 best, cap 1000) -- with the Habitat-GS environment:
+#
+# - env HabitatGSIVP, protocol paper (10 actions, no roll, <= 4 a turn, 10 turns incl. the
+#   answer, 256 px, reward 1[success] + 0.1 format) with the per-scene translation step of the corpus
+#   (meta.step_translation_m, quoted in the prompt) and success within 1 step and 30 deg, inclusive
+#   (tol_scale_with_step, the rule of the code that produced the paper's Habitat-GS split);
+# - graph merge threshold per scene: position < 0.5 x step(scene) AND rotation < 15 deg. On ScanNet
+#   0.25 m is half the 0.5 m step, i.e. "the same lattice node"; scaling with the step keeps that
+#   meaning in every scene (a fixed 0.25 m would be a whole step in the 0.25 m scenes and 1/32 of
+#   one in the 8 m scenes). Replay agreement uses the env's rule (1 step); view-difference labels
+#   quote the scene's step.
+# - quality filter: gsplat renders empty space black (void_color 0), ScanNet's renderer white.
+#
+# Renders: the Habitat-GS gsplat service (view_agent/envs/habitat_gs/_common/service/splat_service.py)
+# at data.client_url. Everything not set here is scannet_main_method.yaml -> base.yaml (Tables 17/18).
+inherit: scannet_main_method.yaml
+experiment: {name: habitat_gs_main_method}
+
+data:
+  # the corpus of examples/build_data_habitat_gs: HABITAT_GS_CORPUS
+  train_jsonl: ${HABITAT_GS_CORPUS:-data/habitat_gs}/interactive_view_planning_train.jsonl
+  dev_jsonl: ${HABITAT_GS_CORPUS:-data/habitat_gs}/interactive_view_planning_dev.jsonl
+  # fixed 100-pair IVP dev subset (App. C.7), same selection rule as scannet_dev100.json
+  dev_subset_file: configs/habitat_gs_dev100.json
+  # empty -> data.client_url_file (base.yaml), the client_url.txt a cluster launcher writes on every host, which may
+  # list several services separated by ';'; local runs set VGD_CLIENT_URL (habitat_gs_main_method_local.yaml: :8814)
+  client_url: ${VGD_CLIENT_URL:-}
+
+env:
+  class: view_agent.envs.habitat_gs.habitat_gs_ivp.env.HabitatGSIVP
+  registry_name: HabitatGSIVP
+  record_registry_name: HabitatGSIVPRecord
+  record_class: view_agent.train.graphrl.vgd.record_env.RecordingHabitatGSIVP   # random_collect (random_graph variant)
+  config:
+    protocol: paper
+    tol_scale_with_step: true
+
+distill:
+  graph:
+    merge_pos_steps: 0.5           # x step(scene); merge_pos_m is then unused
+    merge_rot_deg: 15.0
+    filter: {void_threshold: 0.7, std_threshold: 10.0, void_color: 0, void_tolerance: 5}
+
+rl:
+  # rl.sh registers the ScanNet envs; the Habitat-GS ones come in as extra hydra overrides
+  # (final_rl inherits rl, so they reach every RL stage).
+  extra:
+    - +env_registry.HabitatGSIVP=view_agent.envs.habitat_gs.habitat_gs_ivp.env.HabitatGSIVP
+    - +env_registry.HabitatGSIVPRecord=view_agent.train.graphrl.vgd.record_env.RecordingHabitatGSIVP

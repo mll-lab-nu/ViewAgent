@@ -28,31 +28,42 @@ share/python-wheels/
 *.whl
 MANIFEST
 
-/data/
+# Data, models and run outputs (below the repo root or symlinked in)
+/data
 /model/
+/models/
+/rollouts*/
+exps
+/outputs/
+/tests/
+train_progress.png
+
+# Logs, pid files, per-machine files and service state
 *.log
 *.pid
 /*.txt
 /*.url
-/*.env
-/rollouts*/
-/exps/
-/tests/
+client_url*.txt
+render_service_*/
+/scannet_http_service_*/
 
-# ai2thor filter review artifacts + one-off finalize helper
-/filter_review*/
-/scripts/_finalize_ai2thor_dataset.sh
-/outputs/
-train_progress.png
-# Secrets. `.env` was already excluded only by luck -- nothing matched it, so a stray
-# `git add .` would have committed it. This repo is a public mirror.
+# Secrets (never committed)
 .env
 .env.*
+/*.env
 !.env.example
 
-# Working notes — local only, kept out of the remote.
+# Local working notes
 AGENTS.md
 AGENT.md
 
-# VLM screen artefacts: rejected views copied out for eyeballing, regenerable
+# Review artefacts of the data builds (rejected views copied out for inspection; regenerable)
+/filter_review*/
 /gs_filter_review/
+/ai2thor_filter_review_v2/
+/gs_filter_review_v2/
+/scripts/_finalize_ai2thor_dataset.sh
+
+# Analysis outputs (kept out of the repository)
+/analysis/
+RESULTS.md

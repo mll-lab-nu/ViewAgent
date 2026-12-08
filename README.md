@@ -9,8 +9,8 @@
 [![Paper](https://img.shields.io/badge/📄-Paper-b31b1b.svg)](https://arxiv.org/abs/2605.29563)
 [![Homepage](https://img.shields.io/badge/🏠-Homepage-blue.svg)](https://viewagent.github.io/)
 [![Models](https://img.shields.io/badge/🤗-Models-yellow.svg)](https://huggingface.co/collections/MLL-Lab/viewagent-models)
-[![Dataset](https://img.shields.io/badge/🤗-Dataset-orange.svg)](https://huggingface.co/datasets/MLL-Lab/viewsuite)
-[![License](https://img.shields.io/badge/License-MIT-purple.svg)](https://opensource.org/licenses/MIT)
+[![Data](https://img.shields.io/badge/🤗-Data-orange.svg)](https://huggingface.co/collections/MLL-Lab/viewagent-datasets)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 </div>
 
@@ -44,6 +44,10 @@
 
 - **[2026-05-20]** We release the ViewSuite codebase, benchmark, and the iterative self-exploration training framework, along with the [dataset](https://huggingface.co/datasets/MLL-Lab/viewsuite) and [trained checkpoints](https://huggingface.co/collections/MLL-Lab/viewagent-models) on HuggingFace.
 - **[2026-05-28]** Paper on [arXiv](https://arxiv.org/abs/2605.29563).
+- **[2026-12-08]** New code release for the updated experiments (Habitat-Sim renders, horizontal-plane action space), with the
+  [checkpoints](https://huggingface.co/collections/MLL-Lab/viewagent-models) and
+  [corpora and trajectories](https://huggingface.co/collections/MLL-Lab/viewagent-datasets) of section 7. The first release
+  stays in the git history (commits up to 2026-09-06).
 
 ## 🌟 Overview
 
@@ -64,270 +68,227 @@ For more details, see the [paper on arXiv](https://arxiv.org/abs/2605.29563), th
 ## 📦 Repository Structure
 
 ```
-ViewSuite/
-├── view_suite/      # Core ViewSuite environment & Python package
-├── GraphRL/         # Iterative RL–SFT training framework
-├── examples/        # Evaluation configs (API models, sglang, baselines)
-├── scripts/         # Install, render-service, and data-download scripts
-├── visualizer/      # Trajectory & view visualization tools
-└── setup.py
+ViewAgent/
+├── view_agent/            # Python package
+│   ├── envs/              # ScanNet / AI2-THOR / Habitat-GS: P2V, V2P, IVP + render services
+│   ├── harness/           # ivp_history harness (structured IVP protocol, GRAIL training)
+│   ├── eval/              # evaluation suite on top of VAGEN's evaluation runner
+│   └── train/graphrl/     # GraphRL: RL (verl) + SFT data generation (sft_gen) + collection;
+│                          #   vgd/: View Graph Distillation controller and configs (section 7)
+├── VAGEN/                 # submodule, pinned to VAGEN main (verl + harnesses + evaluation)
+├── LLaMA-Factory/         # submodule, SFT trainer
+├── examples/              # one folder per experiment: README + run.sh (index: examples/README.md)
+│   ├── setup/             # install, software stack, models, render services, checks
+│   ├── build_data_*/      # the corpora: ScanNet, AI2-THOR, Habitat-GS
+│   ├── eval_zero_shot/    # API / open-weight zero-shot evaluation; suite/ = the nine-task evaluation suite
+│   ├── eval_checkpoint/   # any checkpoint -> paper-format table
+│   ├── scannet_main_method/   # main method (Qwen2.5-VL-7B, InternVL3-8B)
+│   ├── ai2thor_main_method/, habitat_gs_main_method/
+│   └── downstream_grpo/   # Table 7
+├── requirements/          # the training / evaluation software stack (lock file + notes)
+├── scripts/               # install, download, checks
+└── docs/                  # TRAINING_SETUP.md
 ```
 
-> All commands below assume you are at the **ViewSuite repo root** (`cd /path/to/ViewSuite`).
-> Where applicable, `${VIEWSUITE_ROOT}` is the absolute path to that root and is auto-exported by the install scripts.
+All commands run from the repo root; `VIEWAGENT_ROOT` is that root (written to `.env` by the
+install scripts). Keys and per-machine settings live in `.env` (template `.env.example`).
+
+### IVP protocols
+
+| env (per corpus) | interface | harness | used by |
+|---|---|---|---|
+| `ScanNetIVP`, `Ai2ThorIVP`, `HabitatGSIVP` (default) | ViewAgent / paper-era: system prompt of the released transcripts, `<think>..</think><action>..</action>` (think optional; `format: action_legacy` or `eval_mode`), `answer(tx,ty,tz,rx,ry,rz)` | `concat` | evaluation, the released checkpoints |
+| `*IVPStructured` | self-contained observation per turn, `<answer>` / `graphrl` / `grail` formats, `submit(...)`, `max_actions_per_turn` | `ivp_history` | the GRAIL training recipe and its collect configs |
+
+Both run on the same camera: the default action space, no roll (`view_agent/envs/ACTION_SPACE.md`).
 
 ---
 
 ## ⚙️ 1. Installation
 
-### Full install (training + evaluation + service)
+```bash
+git clone --recurse-submodules https://github.com/mll-lab-nu/ViewAgent.git
+cd ViewAgent                  # existing checkout: git submodule update --init --recursive
 
-Used on the machine that runs RL/SFT training and the eval harness.
+conda create -n viewagent python=3.12 -y && conda activate viewagent
+bash scripts/install.sh                     # view_agent + VAGEN (editable), LLaMA-Factory submodule; writes .env
+bash scripts/install_service.sh scannet     # render env for IVP (conda env `habitat`); or ai2thor / habitat_gs
+bash scripts/install_train_stack.sh         # training box only: torch/verl/sglang stack, ends with RLCHECK ok
+```
+
+A new training box end to end: [`docs/TRAINING_SETUP.md`](docs/TRAINING_SETUP.md).
+
+## 📥 2. Data and Checkpoints
+
+**What this repository contains:** code, configs and the scripts that build every corpus. The checkpoints and corpora
+of the experiments in section 7 are released on Hugging Face ([released checkpoints and data](#released-checkpoints-and-data));
+the download scripts below fetch them. To rebuild a corpus instead, obtain each input from its original source, under
+that source's terms, and run the script listed below; the `examples/build_data_*` READMEs give the steps, hardware and
+expected statistics.
+
+| data | used by | where to obtain it | script |
+|---|---|---|---|
+| ScanNet v2 scans (`<scene>_vh_clean.ply`, 286 scenes) | ScanNet render service, ScanNet corpus | [ScanNet](http://www.scan-net.org/), after agreeing to the ScanNet Terms of Use; the paper's dataset [`MLL-Lab/viewsuite`](https://huggingface.co/datasets/MLL-Lab/viewsuite) (gated, under ScanNet's terms) packages the meshes the render service reads | `view_agent/envs/scannet/scripts/download_data.sh service` (from the paper's dataset) |
+| ViewSuite-15K, Open3D renders (the paper's released cameras and views) | input of the ScanNet corpus | the first release's dataset `MLL-Lab/viewsuite` (gated), archive `viewagent15k_scannet_open3d.tar.gz` at revision `03424a0a` (command below) | `view_agent.utils.download_targz_hf` (command below) |
+| ScanNet corpus (P2V / V2P / IVP, 256 x 256 Habitat-Sim renders) | `eval_*`, `scannet_main_method`, `downstream_grpo` | built from the two inputs above | `examples/build_data_scannet/run.sh` |
+| AI2-THOR corpus | `ai2thor_main_method`, `eval_zero_shot` | built from the 120 iTHOR scenes of the `ai2thor` 5.0 package ([AI2-THOR](https://github.com/allenai/ai2thor), Apache-2.0) | `examples/build_data_ai2thor/run.sh` |
+| Habitat-GS scenes (129, 3D Gaussian Splatting) | Habitat-GS render service, Habitat-GS corpus | the GS dataset of [Habitat-GS](https://github.com/zju3dv/habitat-gs): `scene01`-`scene65` are the Habitat-GS authors' own reconstructions; the 64 `interior_*` scenes are converted copies (with navmesh) of [InteriorGS](https://github.com/manycore-research/InteriorGS) scenes: read and accept the InteriorGS Terms of Use before you download or use them | `view_agent/envs/habitat_gs/scripts/download_data.sh service`; scene list with sources and file digests: `examples/build_data_habitat_gs/scenes.tsv` |
+| Habitat-GS corpus | `habitat_gs_main_method`, `eval_zero_shot` | built from the scenes above | `examples/build_data_habitat_gs/run.sh` |
+| MindCube | `downstream_grpo` | [`MLL-Lab/MindCube`](https://huggingface.co/datasets/MLL-Lab/MindCube) (its `data.zip`) | extracted to `data/mindcube`, see `examples/downstream_grpo/README.md` |
+| models: Qwen2.5-VL-7B-Instruct (base), the zero-shot open-weight models | training; `eval_zero_shot` | their Hugging Face pages, under their own licenses | `examples/setup/download_models.sh`; `examples/eval_zero_shot/run_openweight.sh` (pinned revisions) |
+
+The download scripts read the gated Hugging Face repos with your token (`hf auth login` or `HF_TOKEN`):
 
 ```bash
-# Clone the repository (GitHub repo: mll-lab-nu/ViewAgent)
-git clone https://github.com/mll-lab-nu/ViewAgent.git ViewSuite
-cd ViewSuite
-
-# Create env (Python 3.12)
-conda create -n viewsuite python=3.12 -y
-conda activate viewsuite
-
-# Install ViewSuite + GraphRL + VAGEN + verl + LLaMA-Factory + sglang
-bash scripts/install.sh
+bash view_agent/envs/scannet/scripts/download_data.sh client      # ScanNet tasks with pre-rendered views (data/scannet)
+bash view_agent/envs/scannet/scripts/download_data.sh service     # ScanNet meshes (data/viewagent_scannet/scans), for the IVP render service
+bash view_agent/envs/ai2thor/scripts/download_data.sh client      # AI2-THOR tasks with views (data/ai2thor)
+bash view_agent/envs/habitat_gs/scripts/download_data.sh client   # Habitat-GS tasks with pre-rendered views (data/habitat_gs)
+bash scripts/download_checkpoints.sh                              # the four released checkpoints -> model/<name>/
 ```
 
-### Service-only install (render service host)
-
-For the machine that hosts the ScanNet HTTP render service. Lighter — no RL stack.
+`client` downloads a corpus with its pre-rendered views. The ScanNet and Habitat-GS views are renders of ScanNet and
+InteriorGS scenes, so those two packages are gated under the ScanNet / InteriorGS terms: request access on their pages
+first. Without access, `download_data.sh render` downloads the tasks (`MLL-Lab/ViewSuite-ScanNet` /
+`MLL-Lab/ViewSuite-Habitat-GS`: text, cameras and per-image hashes) and re-renders every view locally from the meshes /
+scenes (`service` first; ScanNet needs `HABITAT_PY`, Habitat-GS a CUDA GPU), checking each image against its stored
+hash. The input of `build_data_scannet` comes from the first release:
 
 ```bash
-conda create -n viewsuite python=3.12 -y
-conda activate viewsuite
-
-bash scripts/install_service.sh
+python -m view_agent.utils.download_targz_hf --repo=MLL-Lab/viewsuite --revision=03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1 \
+  --files=viewagent15k_scannet_open3d.tar.gz --out=data            # ViewSuite-15K, Open3D renders (data/viewagent15k_scannet_open3d)
 ```
 
----
+`bash scripts/download_all.sh <scannet|ai2thor|habitat_gs>` runs a corpus's `download_data.sh all`; for Habitat-GS,
+accept the InteriorGS Terms of Use first (table above and [`examples/build_data_habitat_gs/README.md`](examples/build_data_habitat_gs/README.md)).
 
-## 📥 2. Download Data
+### Released checkpoints and data
 
-### Service side — ScanNet scans + meshes (large)
+Collections: [models](https://huggingface.co/collections/MLL-Lab/viewagent-models),
+[data](https://huggingface.co/collections/MLL-Lab/viewagent-datasets). Each card gives the license and the terms of the
+data it is derived from (table above).
 
-Lives on the render-service machine. Downloads from the public dataset repo [`MLL-Lab/viewsuite`](https://huggingface.co/datasets/MLL-Lab/viewsuite).
+| repository | contents | IVP All, test (section 7) |
+|---|---|---|
+| [`MLL-Lab/VGD-Qwen2.5-VL-7B-ScanNet`](https://huggingface.co/MLL-Lab/VGD-Qwen2.5-VL-7B-ScanNet) | ScanNet main method, Qwen2.5-VL-7B-Instruct | 55.8 |
+| [`MLL-Lab/VGD-InternVL3-8B-ScanNet`](https://huggingface.co/MLL-Lab/VGD-InternVL3-8B-ScanNet) | ScanNet main method, InternVL3-8B backbone | 67.2 |
+| [`MLL-Lab/VGD-Qwen2.5-VL-7B-AI2-THOR`](https://huggingface.co/MLL-Lab/VGD-Qwen2.5-VL-7B-AI2-THOR) | AI2-THOR main method + final RL | 76.6 |
+| [`MLL-Lab/VGD-Qwen2.5-VL-7B-Habitat-GS`](https://huggingface.co/MLL-Lab/VGD-Qwen2.5-VL-7B-Habitat-GS) | Habitat-GS main method | 66.4 |
+| [`MLL-Lab/ViewSuite-ScanNet-Rendered`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-ScanNet-Rendered) (gated) | the ScanNet corpus (P2V / V2P / IVP, every split) with its 256 x 256 Habitat-Sim views | - |
+| [`MLL-Lab/ViewSuite-ScanNet`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-ScanNet) | the same corpus as text and camera poses, without views (re-render script and per-image sha256 in the package) | - |
+| [`MLL-Lab/ViewSuite-AI2-THOR`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-AI2-THOR) | the AI2-THOR corpus, with its views | - |
+| [`MLL-Lab/ViewSuite-Habitat-GS-Rendered`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Habitat-GS-Rendered) (gated) | the Habitat-GS corpus with its views | - |
+| [`MLL-Lab/ViewSuite-Habitat-GS`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Habitat-GS) | the same corpus as text and camera poses, without views | - |
+| [`MLL-Lab/ViewSuite-VGD-Trajectories`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-VGD-Trajectories) | training trajectories of the ScanNet main method: the RL episodes of every round, view-graph snapshots, the distilled SFT data | - |
+| [`MLL-Lab/ViewSuite-Eval-Trajectories`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Eval-Trajectories) | per-episode test logs of the section 7 evaluations | - |
+
+Evaluate a released checkpoint: `bash examples/eval_checkpoint/run.sh model/VGD-Qwen2.5-VL-7B-ScanNet` (section 5).
+
+## 🖥️ 3. Render Services (IVP only)
+
+P2V and V2P read pre-rendered images from the jsonl. IVP renders on the fly through a per-corpus
+HTTP service (Habitat-Sim for ScanNet), one resident scene per worker, pinned to explicit GPUs:
 
 ```bash
-bash scripts/download_scannet.sh
-# downloads viewagent_scannet.tar.gz into data/
+#                                                       MAX_WORKERS GPU_IDS OMP_CAP PORT RESTART
+bash view_agent/envs/scannet/scripts/launch_service.sh  192         0,1,2,3 1       8767 86400
+echo "http://<host>:8767" > client_url.txt     # several services: ';'-separated on one line
 ```
 
-### Local — ViewSuite tasks (jsonl + small assets)
-
-Lives on the training/eval machine (the one talking to the render service).
-
-```bash
-bash scripts/download_viewsuite_all.sh
-# downloads viewagent15k_scannet_open3d.tar.gz + viewagent_mindcube.tar.gz into data/
-```
-
-After both, you should have:
-
-```
-data/
-├── viewagent_scannet/scans/...
-└── viewagent15k_scannet_open3d/
-    ├── interactive_view_planning_test.jsonl   # Interactive View Planning (IVP)
-    ├── path_to_view_test.jsonl                # Path-to-View (P2V)
-    ├── view_to_path_test.jsonl                # View-to-Path (V2P)
-    └── ...
-```
-
-### Trained checkpoints (optional)
-
-Download the released Qwen2.5-VL-7B checkpoints — used as starting points or eval targets.
-
-```bash
-bash scripts/download_model.sh
-# downloads into model/qwen25-ivp/{viewagent-all-qwen25vl7b,viewagent-ivp-qwen25vl7b}/
-```
-
----
-
-## 🖥️ 3. Start the ScanNet Render Service
-
-The service exposes an HTTP render endpoint that gym environments call to render camera views from ScanNet scenes. Run it on a GPU box, after the ScanNet data is downloaded (Step 2).
-
-> **Who needs this?** Only **Interactive View Planning (IVP)** — and Gaussian-Splat–rendered evaluation — renders views on the fly and needs this service. **Path-to-View (P2V) and View-to-Path (V2P) do not**: they are single-turn tasks that read pre-rendered images straight from the jsonl, so they run and evaluate without ever starting the service.
-
-**Mesh backend (open3d, recommended, full splits available)** — renders directly from the ScanNet meshes (Step 2); no extra download needed.
-
-```bash
-# Required: tells the service where to find data/viewagent_scannet/...
-export VIEWSUITE_ROOT="$(pwd)"
-
-#   args: MAX_WORKERS=32 GPU_IDS=0 OMP_CAP=1 PORT=8767 T=10800 BACKEND=open3d
-bash scripts/scannet_http_service_loop.sh 32 0 1 8767 10800 open3d
-```
-
-**3D-Gaussian-Splatting backend (gsplat, only test split available)** — renders from pretrained per-scene 3DGS reconstructions of the ScanNet scenes ([`GaussianWorld/scannet_mcmc_1.5M_3dgs`](https://huggingface.co/datasets/GaussianWorld/scannet_mcmc_1.5M_3dgs), from the [SceneSplat-7K](https://huggingface.co/datasets/GaussianWorld/scene_splat_7k) project). Download those first into `data/scannet_3dgs_mcmc/`:
-
-```bash
-export VIEWSUITE_ROOT="$(pwd)"
-export HF_TOKEN=hf_xxx               # huggingface_hub token
-bash scripts/download_scannet_3dgs.sh
-```
-
-Then start the service with the gsplat backend (same args; `BACKEND` defaults to gsplat):
-
-```bash
-export VIEWSUITE_ROOT="$(pwd)"
-bash scripts/scannet_http_service_loop_gs.sh 32 0 1 8767
-```
-
-The supervisor restarts the worker every `T` seconds (default 3h). Logs land under `./scannet_http_service_<TS>/`.
-
-To run it in the background and persist its URL:
-
-```bash
-export VIEWSUITE_ROOT="$(pwd)"
-nohup bash scripts/scannet_http_service_loop.sh 32 0 1 8767 \
-  > scannet_http_service_loop.log 2>&1 &
-echo "$!" > scannet_http_service_loop.pid
-echo "http://0.0.0.0:8767" > client_url.txt   # consumed by env configs
-# multiple services? separate URLs with ';' on one line (see "Scaling the render service")
-```
-
-**Choosing `MAX_WORKERS`** (the first arg). Each worker keeps a ScanNet scene resident in GPU memory, so the worker count is bounded by **both GPU VRAM and CPU core count** (see [`scripts/scannet_http_service_loop.sh`](scripts/scannet_http_service_loop.sh)). `32` is a safe default for a 24–48 GB GPU on a ~32-core host. On a large card with many cores — e.g. an RTX 6000 Pro (Blackwell) on a 64-core box — try `64`. If you hit GPU OOM or CPU thrashing, lower it.
-
----
+The evaluation suite starts and stops the services itself (`services:` in the suite yaml).
+Per-corpus details: `view_agent/envs/<corpus>/README.md`.
 
 ## 🎮 4. Try the Environments
 
-Each task is a self-contained gym environment you can **play interactively from the keyboard** — a quick way to get a feel for the tasks and to confirm your data, install, and (for IVP) render service are wired up. Run from the repo root, or with `VIEWSUITE_ROOT` exported. Every observed/rendered image is saved to a folder so you can look at it.
-
-**P2V and V2P — no render service needed.** Single-turn multiple-choice tasks that read pre-rendered images from the jsonl, so they work as soon as the data (Step 2) is in place. The demo prints a question, saves its images, and you answer with `A` / `B` / `C` / `D`:
-
 ```bash
-export VIEWSUITE_ROOT="$(pwd)"
-python view_suite/envs/scannet_proxy_task/path_to_view.py   # images -> tests/p2v_play/
-python view_suite/envs/scannet_proxy_task/view_to_path.py   # images -> tests/v2p_play/
+python -m view_agent.envs.scannet.scannet_p2v.env                # answer A-D from the keyboard
+python -m view_agent.envs.scannet.scannet_ivp.env --seed 0       # fly the camera (needs client_url.txt)
 ```
-
-**IVP — requires a running render service** (Step 3). You fly the camera around a ScanNet scene with the keyboard; each newly rendered view is saved to `tests/ivp_play/`. The demo runs in **action-only + no-submit** mode — you start on the initial view and just navigate; the episode auto-succeeds once you reach the target.
-
-```
-w/s  move forward / backward    q/e  turn left / right
-a/d  move left / right          r/f  look up / down
-y/h  move up / down             t/g  rotate ccw / cw
-```
-
-```bash
-export VIEWSUITE_ROOT="$(pwd)"
-# Service URL: --client_url, else client_url.txt, else http://0.0.0.0:8767
-python view_suite/envs/scannet_proxy_task/interactive_view_planning.py
-python view_suite/envs/scannet_proxy_task/interactive_view_planning.py \
-  --client_url=http://0.0.0.0:8767
-```
-
-Type movement keys in any combination (e.g. `wwd`), or `quit` to exit. If the IVP demo cannot connect, the render service is unreachable — recheck Step 3 and `client_url.txt`.
-
----
 
 ## 📊 5. Evaluation
 
-Both eval suites read `data/viewagent15k_scannet_open3d/*.jsonl`. **IVP** evaluation additionally needs the render service (Step 3) and `client_url.txt`; **P2V/V2P** do not.
-
-### 5a. Closed-source / API models — `examples/evaluation/eval_scannet_proxy_task`
-
-Configs already exist for each model (`claude_opus_4_6.yaml`, `gpt_5_4.yaml`, `gemini_3_pro.yaml`, ...).
+VAGEN main has one backend, OpenRouter's request format. API models go to OpenRouter; your own
+checkpoints are served with SGLang (or vLLM) and reached through `backends.openrouter.base_url`.
 
 ```bash
-export VIEWSUITE_ROOT="$(pwd)"
-export fileroot="$(pwd)"
-
-# Run all models (set the API keys for the models you intend to run):
-export OPENROUTER_API_KEY=...        # Claude / GPT-5 family via OpenRouter
-bash examples/evaluation/eval_scannet_proxy_task/eval_all.sh
-
-# Or run a single model:
-export GEMINI_API_KEY=...
-export ANTHROPIC_API_KEY=...
-export OPENAI_API_KEY=...
-
-python -m vagen.evaluate.run_eval \
-  --config examples/evaluation/eval_scannet_proxy_task/claude_opus_4_6.yaml \
-  fileroot="$(pwd)"
+bash examples/eval_zero_shot/suite/run_suite.sh examples/eval_zero_shot/suite/configs/api_models.yaml                # API models, all nine tasks
+bash examples/eval_zero_shot/suite/run_suite.sh examples/eval_zero_shot/suite/configs/local_models.yaml              # open-weight checkpoints, SGLang started by the suite
+bash examples/eval_checkpoint/run.sh model/VGD-Qwen2.5-VL-7B-ScanNet [--corpus ...]                                # a released checkpoint (section 2): P2V, V2P, IVP
+OPENAI_BASE_URL=http://127.0.0.1:8000/v1 \
+  bash examples/eval_zero_shot/suite/models/openai_compatible.sh <served-name> scannet_ivp            # a server you already run (SGLang / vLLM)
 ```
 
-Rollouts are dumped to `${fileroot}/rollouts/<model_name>/tag_<task>/...`.
+Add `--limit 20` for a smoke test. Results: `exps/eval/<tag>/` per model and
+`exps/eval/_suites/<suite>/comparison.md`. Details: [`examples/eval_zero_shot/suite/README.md`](examples/eval_zero_shot/suite/README.md),
+[`view_agent/eval/README.md`](view_agent/eval/README.md).
 
-### 5b. Open-source / custom models via sglang — `examples/evaluation/eval_sglang`
+## 🏋️ 6. Training
 
-```bash
-export VIEWSUITE_ROOT="$(pwd)"
-
-# Minimal: any sglang-supported VLM, default 3-task YAML
-MODEL_PATH=Qwen/Qwen3-VL-8B-Instruct \
-  bash examples/evaluation/eval_sglang/eval_model.sh
-
-# RTX 6000 / Blackwell + local checkpoint + IVP-only YAML
-MODEL_PATH=/path/to/local/checkpoint \
-MODEL_NAME=my_ckpt \
-CONFIG=examples/evaluation/eval_sglang/interactive_view_planning_only.yaml \
-DUMP_DIR="$(pwd)/rollouts/my_ckpt" \
-CUDA_VISIBLE_DEVICES=1 \
-SGLANG_EXTRA_ARGS="--attention-backend=flashinfer --mm-attention-backend=triton_attn" \
-  bash examples/evaluation/eval_sglang/eval_model.sh
-```
-
-More examples are in [`examples/evaluation/eval_sglang/README.md`](examples/evaluation/eval_sglang/README.md).
-
----
-
-## 🏋️ 6. Iterative RL–SFT Training
-
-Trains the Qwen-VL agent on Interactive View Planning, alternating self-exploration (RL) with view graph distillation (SFT).
+RL runs in verl through `python -m view_agent.train.graphrl.rl.main` (VAGEN's trainer with
+`GraphRLTrainer` swapped in); SFT data comes from `view_agent/train/graphrl/sft_gen` and trains in
+LLaMA-Factory. The experiments of section 7 run through the View Graph Distillation controller (section 7 and
+[`examples/README.md`](examples/README.md)); machine setup for training: [`docs/TRAINING_SETUP.md`](docs/TRAINING_SETUP.md).
 
 <p align="center">
   <img src="assets/iterative_training.png" alt="Iterative training pipeline (self-exploration + view graph distillation)" width="95%">
 </p>
 
-```bash
-export VIEWSUITE_ROOT="$(pwd)"
-export WANDB_API_KEY=your_wandb_key            # or `export WANDB_MODE=offline`
-export HF_TOKEN=hf_xxx                         # for checkpoint upload, optional
-cd GraphRL
-# The render service must be reachable; the default expects http://0.0.0.0:8767
-# (see client_url.txt produced in Step 3).
+## 🔁 7. Experiments (256x256 Habitat-Sim renders, the default action space)
 
-# Default: 8 GPUs per node for both RL and SFT.
-bash examples/viewsuite/viewsuite_interactive_view_planning/run.sh
+The paper's method and evaluation re-run in this repository's default setting: ScanNet scenes rendered with
+Habitat-Sim at 256x256, the default action space without roll (`view_agent/envs/ACTION_SPACE.md`),
+Qwen2.5-VL-7B-Instruct as the base model. Every experiment is
+a folder of [`examples/`](examples/README.md) with a README (paper table, hardware and time, our result, exact steps)
+and a `run.sh`.
 
-# Override GPU count or any pipeline knob:
-N_GPUS_PER_NODE=8 SFT_N_GPUS=8 \
-  bash examples/viewsuite/viewsuite_interactive_view_planning/run.sh \
-  iterations=5
-```
+- **Stack**: one pinned environment for every training run and self-served evaluation,
+  [`requirements/`](requirements/README.md); check it with `python -m view_agent.utils.stack_check [--strict]`.
+  Every request to a self-served model is greedy (temperature 0, top_p 1, repetition_penalty 1.0).
+- **Data**: the corpora are rebuilt with the paper's recipe in the default setting (`examples/build_data_scannet`,
+  `build_data_ai2thor`, `build_data_habitat_gs`).
+- **Training** (View Graph Distillation, paper Algorithm 1: rounds of RL -> view graph -> SFT, then a final RL stage):
+  `bash examples/scannet_main_method/run.sh` runs `python -m view_agent.train.graphrl.vgd.controller --config
+  view_agent/train/graphrl/vgd/configs/scannet_main_method_local.yaml` on one node (`--dry-run` prints the stages); the other
+  files in that directory are the ablations, baselines and other corpora (`*_local.yaml` run on one node). Model, data
+  and output locations come from `VGD_BASE_MODEL`, `VGD_TRAIN_JSONL`, `VGD_DEV_JSONL`, `VGD_EXP_ROOT` (`.env.example`).
+- **Evaluation** of a checkpoint (P2V, V2P, IVP; data parallel over one node's GPUs):
+  `bash examples/eval_checkpoint/run.sh <hf model dir | experiment dir> [--corpus ...] [--split test|dev]`.
 
-Outputs land under `exps/viewsuite/viewsuite_interactive_view_planning/`.
+### Experiment index
 
-### Scaling the render service for training
+Our numbers are single runs in the default setting, whose renderer, action space and multiple-choice options differ
+from the paper's, so they test whether the paper's findings hold, not who scores higher. IVP = Interactive View Planning
+success (%), Short / Long / All on the test split unless noted (ScanNet: 530 pairs, Short = view distance d < 3).
 
-IVP rollouts hit the render service constantly, and **switching scenes is expensive** — each switch reloads a ScanNet point cloud into GPU memory. To keep the trainer fed, run **multiple render services in parallel** and list all of them in `client_url.txt`, **separated by semicolons (`;`) on a single line**:
+| experiment | paper | examples folder | ours | paper |
+|---|---|---|---|---|
+| Zero-shot, ScanNet: Gemini 3.1 Pro / GPT-5.1 / Qwen2.5-VL-7B (IVP All) | Table 2 | [`eval_zero_shot`](examples/eval_zero_shot/README.md) | 24.0 / 12.3 / 0.4 | 21.3 / 6.2 / 2.5 |
+| Zero-shot, ScanNet: GLM-4.6V / Qwen3-VL-32B / Qwen2.5-VL-72B (IVP All) | Table 2 | `eval_zero_shot` | 2.5 / 1.3 / 0.4 | 4.0 / 1.5 / 1.1 |
+| **Main method** (VGD, 3 rounds + final PPO) | Table 3 | [`scannet_main_method`](examples/scannet_main_method/README.md) | 66.3 / 50.1 / **55.8** | 66.8 / 37.3 / **47.7** |
+| Main method, InternVL3-8B backbone (paper: a 400-step RL stage, Short / Long by path length) | Table 4, Table 25 | `scannet_main_method` (config `scannet_main_method_internvl3.yaml`) | 81.8 / 59.2 / 67.2 | 35.1 / 7.4 / 20.2 |
+| AI2-THOR main method, 3 rounds, no final RL (S = GT <= 2 actions) | Table 31, Table 4 | [`ai2thor_main_method`](examples/ai2thor_main_method/README.md) | 78.6 / 54.0 / 56.7 | 73.7 / 58.9 / 61.1 |
+| AI2-THOR main method + final RL (beyond the paper) | - | `ai2thor_main_method` | 85.7 / 75.4 / 76.6 | - |
+| Zero-shot, AI2-THOR: Gemini 3.1 Pro / Qwen2.5-VL-7B / random (IVP All) | Table 31 | `eval_zero_shot` | 38.9 / 0.4 / 1.6 | 16.7 / 5.6 / 6.2 |
+| Zero-shot, Habitat-GS: Gemini 3.1 Pro / Qwen2.5-VL-7B (IVP All) | Table 32 | `eval_zero_shot` | 23.0 / 0.0 | 16.7 / 0.5 |
+| Habitat-GS main method (beyond the paper) | - | [`habitat_gs_main_method`](examples/habitat_gs_main_method/README.md) | 76.5 / 61.0 / 66.4 | - |
+| Downstream GRPO, accuracy after training, Base -> Ours: P2V / V2P / MindCube | Table 7, Table 26 | [`downstream_grpo`](examples/downstream_grpo/README.md) | 43.9->51.9 / 39.7->50.5 / 62.7->71.5 | 45.1->57.3 / 44.8->52.8 / 56.3->66.2 |
 
-```
-http://10.0.0.1:8767;http://10.0.0.2:8767;http://10.0.0.3:8767;http://10.0.0.4:8767
-```
+Not part of this release: the ablations and training baselines of Table 3 (direct RL, success-only distillation,
+1 / 2 rounds + RL, trajectory relabeling, random graph), the supervision types (Table 5, Table 22), the
+rendering-shift and vision-only studies (Table 15, Table 33), the SFT -> RL baseline on ground-truth
+demonstrations and the extensions with negative results (arrival supervision, AI2-THOR action-distance tasks):
+this release has no example scripts or expected results for them.
 
-The client parses this with `base_url.split(";")`, so URLs **must** be `;`-separated — do *not* put one per line (the whole file is read and stripped as a single string, and embedded newlines produce an invalid URL). A single-service `client_url.txt` is just one URL with no semicolon.
-
-`interactive_view_planning.py` talks to the services over HTTP through `HRWRoutedAsyncUnifiedClient`, which **routes each scene to a service by rendezvous (HRW) hashing on `scene_id`**: a given scene consistently lands on the same service (so its point cloud stays resident and is reused across turns/episodes), while different scenes spread across all services. If a service fails repeatedly it **fails over** to the next-ranked one. More services means more scenes stay resident at once, so workers reload point clouds far less often. For our training runs we ran one service per machine on **4× RTX 4090 boxes with 32 workers each**, which comfortably serves **~128 parallel environments**. Scale the number of services and `MAX_WORKERS` to your hardware (see the `MAX_WORKERS` note in Step 3).
+Not re-run here: path construction and initialization (Table 24), rotation-snapping sensitivity (Table 13), the API
+models' 3DGS columns (Table 11) and the remaining analysis tables; Table 2's other frontier models. The corpora are
+built by `build_data_scannet` (App. A.3, Table 9), `build_data_ai2thor` (App. F.1) and `build_data_habitat_gs`
+(App. F.2), and `eval_checkpoint` turns any checkpoint into the paper's table format.
 
 ---
 
 ## 📝 Citation
 
-If you find ViewSuite useful in your research, please consider citing our paper:
+If you find ViewSuite useful in your research, please consider citing our paper (also in [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
 @misc{wang2026planningviews,
@@ -341,8 +302,20 @@ If you find ViewSuite useful in your research, please consider citing our paper:
 
 ## 🙏 Acknowledgements
 
-ViewSuite is built on [ScanNet](http://www.scan-net.org/) for real 3D indoor scenes, and our training and evaluation framework draws on [VAGEN](https://github.com/RAGEN-AI/VAGEN), [verl](https://github.com/volcengine/verl), [LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory), and [sglang](https://github.com/sgl-project/sglang). The higher-fidelity Gaussian-Splatting renders use pretrained per-scene ScanNet 3DGS reconstructions from [SceneSplat-7K](https://huggingface.co/datasets/GaussianWorld/scene_splat_7k) ([SceneSplat](https://arxiv.org/abs/2503.18052), ICCV 2025). We thank the authors of these projects for open-sourcing their work.
+ViewSuite is built on [ScanNet](http://www.scan-net.org/) for real 3D indoor scenes, and our training and evaluation framework draws on [VAGEN](https://github.com/mll-lab-nu/VAGEN), [verl](https://github.com/volcengine/verl), [LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory), and [vLLM](https://github.com/vllm-project/vllm). We thank the authors of these projects for open-sourcing their work.
+
+## 🤝 Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## 📄 License
 
-This project is released under the [MIT License](https://opensource.org/licenses/MIT). Note that ScanNet data and any third-party models are subject to their own licenses and terms of use.
+The code in this repository is released under the [MIT License](LICENSE). The datasets and models listed in section 2
+are subject to their own licenses and terms of use (those of ScanNet and InteriorGS among them).
+
+Third-party code and its licenses: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The git submodules (`VAGEN`,
+`LLaMA-Factory`, `view_agent/envs/habitat_gs/vendor/habitat-gs`) are recorded as commit pointers only and keep their
+upstream licenses. `habitat-gs` is third-party code from
+[zju3dv/habitat-gs](https://github.com/zju3dv/habitat-gs), and its license is determined by its upstream authors, not
+by this project: at the commit pinned here its LICENSE file is the MIT License, and later upstream versions use the
+Project Registration License v1.0. Check the upstream terms before you use it.

@@ -1,0 +1,57 @@
+# ScanNet test split rendered from 3DGS reconstructions (gsplat) instead of the Habitat mesh:
+# the paper's Table 3 GS block. Same rows, cameras and answers as scannet_test.yaml; only the
+# first-person pixels differ (the top-down reference is the mesh one, unchanged).
+# IVP needs the gsplat render service: view_agent/envs/scannet/scripts/launch_service_gsplat.sh
+# Model and backend come from _base.yaml; override on the CLI.
+#
+#   python -m view_agent.eval --config view_agent/eval/configs/suite/scannet_gs_test.yaml \
+#       backends.openrouter.model=google/gemini-3.8-flash
+#
+# seed [1, N, 1] with n_envs = N covers every test row exactly once (the env indexes rows
+# as seed % N, so N wraps onto row 0). N is the test jsonl line count.
+defaults:
+  - _base
+
+envs:
+  - name: ScanNetP2V
+    n_envs: 497
+    tag_id: scannet_gs_p2v
+    seed: [1, 497, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${fileroot}/data/viewagent15k_scannet_gsplat/path_to_view_test.jsonl
+      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      format: answer
+
+  - name: ScanNetV2P
+    n_envs: 497
+    tag_id: scannet_gs_v2p
+    seed: [1, 497, 1]
+    split: test
+    max_turns: 1
+    harness: no_concat
+    config:
+      jsonl_path: ${fileroot}/data/viewagent15k_scannet_gsplat/view_to_path_test.jsonl
+      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      format: answer
+
+  - name: ScanNetIVP
+    n_envs: 497
+    tag_id: scannet_gs_ivp
+    seed: [1, 497, 1]
+    split: test
+    max_turns: 10
+    harness: concat                 # one growing conversation (the ViewAgent protocol)
+    response_length_per_turn: 32768  # becomes max_tokens; see _base.yaml
+    config:
+      jsonl_path: ${fileroot}/data/viewagent15k_scannet_gsplat/interactive_view_planning_test.jsonl
+      client_url_file_path: ${fileroot}/client_url_scannet_gs.txt
+      image_size: [256, 256]     # images handed to the model; renders stay at the dataset size (512) and are downscaled
+      format: action_legacy      # <think>..</think><action>..</action>, answer(...): the released checkpoints\' format
+      max_turns: 10
+
+experiment:
+  dump_dir: ${fileroot}/exps/eval/${eval_tag}/scannet_gs
+  default_max_turns: 10

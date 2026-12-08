@@ -1,0 +1,6 @@
+# Ablation (Table 3 "No-graph relabel + RL", C.9): trajectory-level relabeling. Same schedule,
+# same per-scene counts and auxiliary tasks; paths are segments of single trajectories (no node
+# merging, no cross-episode stitching).
+inherit: base.yaml
+experiment: {name: scannet_traj_relabel}
+variant: traj_relabel

@@ -1,0 +1,4 @@
+# Ablation (Table 3 "2 iter + RL"): two rounds, then the final PPO stage.
+inherit: base.yaml
+experiment: {name: scannet_iter2_rl}
+schedule: {iterations: 2}

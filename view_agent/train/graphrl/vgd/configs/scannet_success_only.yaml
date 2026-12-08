@@ -1,0 +1,12 @@
+# Baseline (Table 3 "Success-Only Distillation", C.3): the main recipe -- same schedule, graph
+# construction, supervision types and per-scene counts -- on successful RL episodes ONLY (those
+# that completed their original target). The data filter is the only difference:
+#   - the graph (graph_success/) is built from successful episodes only; the two auxiliary
+#     tasks (view-difference estimation and MCQ) are sampled from it exactly as in main;
+#   - planning demos are the successful episodes themselves with their ORIGINAL target,
+#     rendered through the env like every planning demo (template responses, not the model's
+#     verbatim text; format-error turns executed nothing and are left out), <= 20 per scene.
+# A round without any successful episode has no planning data (its SFT may be skipped).
+inherit: base.yaml
+experiment: {name: scannet_success_only}
+variant: success_only

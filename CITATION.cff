@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "ViewSuite: Planning with the Views"
+type: software
+version: 0.2.0
+url: "https://viewagent.github.io/"
+authors:
+  - given-names: Kangrui
+    family-names: Wang
+  - given-names: Linjie
+    family-names: Li
+  - given-names: Zhengyuan
+    family-names: Yang
+  - given-names: Shiqi
+    family-names: Chen
+  - given-names: Zihan
+    family-names: Wang
+  - given-names: Li
+    family-names: Fei-Fei
+  - given-names: Jiajun
+    family-names: Wu
+  - given-names: Leonidas
+    family-names: Guibas
+  - given-names: Lijuan
+    family-names: Wang
+  - given-names: Manling
+    family-names: Li
+preferred-citation:
+  type: article
+  title: "Planning with the Views"
+  authors:
+    - given-names: Kangrui
+      family-names: Wang
+    - given-names: Linjie
+      family-names: Li
+    - given-names: Zhengyuan
+      family-names: Yang
+    - given-names: Shiqi
+      family-names: Chen
+    - given-names: Zihan
+      family-names: Wang
+    - given-names: Li
+      family-names: Fei-Fei
+    - given-names: Jiajun
+      family-names: Wu
+    - given-names: Leonidas
+      family-names: Guibas
+    - given-names: Lijuan
+      family-names: Wang
+    - given-names: Manling
+      family-names: Li
+  year: 2026
+  journal: "arXiv preprint arXiv:2605.29563"
+  url: "https://arxiv.org/abs/2605.29563"
