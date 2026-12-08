@@ -30,3 +30,16 @@ at the start of every stage; set `STACK_CHECK_STRICT=1` to make a mismatch fatal
 Recreate: `conda create -n viewagent python=3.12.14` (any env name), then
 `pip install -r requirements/train_stack.lock.txt --extra-index-url https://download.pytorch.org/whl/cu130`, then
 `git submodule update --init VAGEN LLaMA-Factory` (and `git -C VAGEN submodule update --init verl`).
+
+## Security advisories
+
+The lock is frozen to reproduce the paper and is not updated for security fixes, so scanners (e.g. Dependabot)
+report known advisories in some of its packages, mostly Pillow, filelock, virtualenv, gradio and starlette. Most
+need a crafted image or file, or another user on the same machine; the code only reads its own renders and the
+released datasets. Two practical points:
+
+- The render services (starlette/uvicorn) bind all interfaces by default (`HOST=0.0.0.0` in `launch_service.sh`,
+  `--host` in the services) so that training nodes can reach them. Run them only on a trusted network or behind a
+  firewall, or set `HOST=127.0.0.1` when everything runs on one machine. Do not expose them to the internet.
+- If you are not reproducing the paper's numbers exactly, you can upgrade the flagged packages (e.g. Pillow,
+  filelock, starlette) in your own environment; `stack_check` will then report the version mismatch.
