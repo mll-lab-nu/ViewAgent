@@ -47,9 +47,8 @@
 - **[2026-12-08]** New code release for the updated experiments (Habitat-Sim renders, horizontal-plane action space), with the
   [checkpoints](https://huggingface.co/collections/MLL-Lab/viewagent-models) and
   [corpora and trajectories](https://huggingface.co/collections/MLL-Lab/viewagent-datasets) of section 7. The table
-  numbers cited below refer to the updated version of the paper. The code of the first release stays in the git history
-  (commits up to 2026-09-06); its checkpoints are no longer hosted, and its data is in `MLL-Lab/viewsuite` at revision
-  `03424a0a` (pass `--revision=03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1` to that release's download scripts).
+  numbers cited below refer to the updated version of the paper. The first release (code and data) is kept: see
+  the First release section below.
 
 ## 🌟 Overview
 
@@ -288,6 +287,30 @@ built by `build_data_scannet` (App. A.3, Table 9), `build_data_ai2thor` (App. F.
 (App. F.2), and `eval_checkpoint` turns any checkpoint into the paper's table format.
 
 ---
+
+## 🗂️ First release
+
+The code of the first release (arXiv v1) is in this repository's history, one commit per day from 2026-05-21 to
+2026-09-06 (`git log`). Its data is in the history of the gated dataset
+[`MLL-Lab/viewsuite`](https://huggingface.co/datasets/MLL-Lab/viewsuite), whose main branch now holds only the ScanNet
+meshes. Each code version and the dataset revision that has every archive it downloads:
+
+| Code (commits) | `MLL-Lab/viewsuite` revision | Archives |
+|---|---|---|
+| 2026-05-21 to 2026-08-06 (`e943f0e` ... `07ffff7`) | `8a8eb52cc3df63ec8c3d7430b5dcf1bf011585a5` | `viewsuite_15k`, `viewsuite_15k_gs_test`, `scannet`, `mindcube` |
+| 2026-08-12 to 2026-08-23 (`c4c2ec0` ... `3cbe244`) | `12a2edf5b7f0a543e13a06c9e0e7eae9b76dc734` | the above and `ai2thor` |
+| 2026-09-06 (`8077547`) | `03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1` | `viewagent15k_scannet_open3d`, `viewagent15k_scannet_gs_test`, `viewagent15k_ai2thor`, `viewagent_scannet`, `viewagent_mindcube` |
+
+That code's download scripts read the dataset's main branch, so fetch the archives at the revision instead, e.g.:
+
+```bash
+git checkout 8077547
+hf download MLL-Lab/viewsuite viewagent15k_scannet_open3d.tar.gz --repo-type dataset \
+    --revision 03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1 --local-dir data
+```
+
+The two checkpoints of the first release (`MLL-Lab/viewagent-all-qwen25vl7b`, `MLL-Lab/viewagent-ivp-qwen25vl7b`)
+are no longer hosted.
 
 ## 📝 Citation
 
