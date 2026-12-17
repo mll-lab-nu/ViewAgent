@@ -26,6 +26,7 @@ def cli(
     repo: str,
     out: str,
     allow: str | None = None,
+    ignore: str | None = None,
     repo_type: str = "dataset",
     revision: str = "main",
     token: str | None = None,
@@ -38,6 +39,7 @@ def cli(
       repo: HF repo_id, e.g. "RukawaY/gs_scenes"
       out: Directory to populate
       allow: Comma-separated allow_patterns, e.g. "train/**,val/**". All files if unset.
+      ignore: Comma-separated ignore_patterns, e.g. "corpus.tar.gz". None if unset.
       repo_type: "dataset" | "model" | "space" (default: dataset)
       revision: Git branch/tag/sha (default: main)
       token: HF access token (defaults to $HF_TOKEN if not provided)
@@ -46,16 +48,20 @@ def cli(
     out_dir = Path(out).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     patterns = [p.strip() for p in allow.split(",") if p.strip()] if allow else None
+    ignored = [p.strip() for p in ignore.split(",") if p.strip()] if ignore else None
 
     print(f"Downloading {repo} -> {out_dir}")
     if patterns:
         print(f"  allow_patterns: {patterns}")
+    if ignored:
+        print(f"  ignore_patterns: {ignored}")
     path = snapshot_download(
         repo,
         repo_type=repo_type,
         revision=revision,
         local_dir=str(out_dir),
         allow_patterns=patterns,
+        ignore_patterns=ignored,
         max_workers=max_workers,
         token=token or os.environ.get("HF_TOKEN"),
     )

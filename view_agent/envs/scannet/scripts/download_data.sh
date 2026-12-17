@@ -10,10 +10,11 @@
 # The corpus ends up in $VIEWAGENT_ROOT/data/scannet (the default SCANNET_CORPUS): a link to the downloaded
 # package's corpus/ folder. P2V / V2P read the pre-rendered views; IVP also needs the render service (`service`).
 #
-# The views are Habitat-Sim renders of ScanNet meshes, so the pre-rendered package and the meshes are gated under
-# the ScanNet Terms of Use: request access on their Hugging Face pages, then `hf auth login` or export HF_TOKEN.
-# `render` needs no gated download besides the meshes: it rebuilds every view from the stored cameras and checks
-# it against the stored pixel hash (other GPUs / drivers can differ slightly; the script reports any difference).
+# The views are Habitat-Sim renders of ScanNet meshes, so the corpus repository (tasks + pre-rendered views in its
+# corpus.tar.gz) and the meshes are gated under the ScanNet Terms of Use: request access on their Hugging Face pages,
+# then `hf auth login` or export HF_TOKEN. `render` downloads the corpus repository without corpus.tar.gz and rebuilds
+# every view from the stored cameras, checking it against the stored pixel hash (other GPUs / drivers can differ
+# slightly; the script reports any difference).
 set -euo pipefail
 _ENV_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show-toplevel 2>/dev/null || echo "${VIEWAGENT_ROOT:-.}")/.env"
 [ -f "$_ENV_FILE" ] && source "$_ENV_FILE"
@@ -21,15 +22,14 @@ _ENV_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show-topleve
 PY="${PY:-python}"
 WHAT="${1:-client}"
 DATA="$VIEWAGENT_ROOT/data"
-RENDERED_REPO=MLL-Lab/ViewSuite-ScanNet-Rendered   # gated: tasks + pre-rendered views
-TASKS_REPO=MLL-Lab/ViewSuite-ScanNet               # tasks without images
+CORPUS_REPO=MLL-Lab/ViewSuite-ScanNet   # gated: tasks, plus corpus.tar.gz = tasks + pre-rendered views
 
 verify() {  # verify <dir>: every file listed in <dir>/SHA256SUMS is present and intact
     (cd "$1" && sha256sum -c --quiet SHA256SUMS) || {
         echo "download incomplete or damaged: $1 (re-run the same command to resume)" >&2; exit 1; }
 }
-hf_get() {  # hf_get <repo> <dir>: the whole repository (a few dozen files), checked
-    "$PY" -m view_agent.utils.download_snapshot_hf --repo="$1" --out="$DATA/$2"
+hf_get() {  # hf_get <repo> <dir>: the repository without its corpus.tar.gz (a few dozen files), checked
+    "$PY" -m view_agent.utils.download_snapshot_hf --repo="$1" --out="$DATA/$2" --ignore=corpus.tar.gz
     verify "$DATA/$2"
 }
 hf_tar() {  # hf_tar <repo> <dir>: the repository's corpus.tar.gz, unpacked to <dir>/corpus and checked
@@ -43,8 +43,8 @@ link_corpus() {  # link_corpus <package dir>: data/scannet -> <package dir>/corp
     ln -sfn "$1/corpus" "$DATA/scannet"
     echo "corpus: $DATA/scannet -> $DATA/$1/corpus"
 }
-client()  { hf_tar "$RENDERED_REPO" ViewSuite-ScanNet-Rendered; link_corpus ViewSuite-ScanNet-Rendered; }
-tasks()   { hf_get "$TASKS_REPO" ViewSuite-ScanNet; link_corpus ViewSuite-ScanNet; }
+client()  { hf_tar "$CORPUS_REPO" ViewSuite-ScanNet; link_corpus ViewSuite-ScanNet; }
+tasks()   { hf_get "$CORPUS_REPO" ViewSuite-ScanNet; link_corpus ViewSuite-ScanNet; }
 service() {  # -> data/viewagent_scannet/scans/<scene_id>/
     "$PY" -m view_agent.utils.download_targz_hf \
         --repo=MLL-Lab/viewsuite --files=viewagent_scannet.tar.gz --out="$DATA"

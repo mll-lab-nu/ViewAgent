@@ -149,11 +149,11 @@ bash scripts/download_checkpoints.sh                              # the four rel
 ```
 
 `client` downloads a corpus with its pre-rendered views. The ScanNet and Habitat-GS views are renders of ScanNet and
-InteriorGS scenes, so those two packages are gated under the ScanNet / InteriorGS terms: request access on their pages
-first. Without access, `download_data.sh render` downloads the tasks (`MLL-Lab/ViewSuite-ScanNet` /
-`MLL-Lab/ViewSuite-Habitat-GS`: text, cameras and per-image hashes) and re-renders every view locally from the meshes /
-scenes (`service` first; ScanNet needs `HABITAT_PY`, Habitat-GS a CUDA GPU), checking each image against its stored
-hash. The input of `build_data_scannet` comes from the first release:
+InteriorGS scenes, so those two corpus repositories (`MLL-Lab/ViewSuite-ScanNet` / `MLL-Lab/ViewSuite-Habitat-GS`) are
+gated under the ScanNet / InteriorGS terms: request access on their pages first. Each holds the tasks (text, cameras and
+per-image hashes) and, in `corpus.tar.gz`, the tasks with their views. Instead of the archive, `download_data.sh render`
+downloads the tasks and re-renders every view locally from the meshes / scenes (`service` first; ScanNet needs
+`HABITAT_PY`, Habitat-GS a CUDA GPU), checking each image against its stored hash. The input of `build_data_scannet` comes from the first release:
 
 ```bash
 python -m view_agent.utils.download_targz_hf --repo=MLL-Lab/viewsuite --revision=03424a0a66b6e98a62e2bc08dde597ae7dcaf5e1 \
@@ -175,11 +175,9 @@ data it is derived from (table above).
 | [`MLL-Lab/VGD-InternVL3-8B-ScanNet`](https://huggingface.co/MLL-Lab/VGD-InternVL3-8B-ScanNet) | ScanNet main method, InternVL3-8B backbone | 67.2 |
 | [`MLL-Lab/VGD-Qwen2.5-VL-7B-AI2-THOR`](https://huggingface.co/MLL-Lab/VGD-Qwen2.5-VL-7B-AI2-THOR) | AI2-THOR main method + final RL | 76.6 |
 | [`MLL-Lab/VGD-Qwen2.5-VL-7B-Habitat-GS`](https://huggingface.co/MLL-Lab/VGD-Qwen2.5-VL-7B-Habitat-GS) | Habitat-GS main method | 66.4 |
-| [`MLL-Lab/ViewSuite-ScanNet-Rendered`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-ScanNet-Rendered) (gated) | the ScanNet corpus (P2V / V2P / IVP, every split) with its 256 x 256 Habitat-Sim views | - |
-| [`MLL-Lab/ViewSuite-ScanNet`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-ScanNet) | the same corpus as text and camera poses, without views (re-render script and per-image sha256 in the package) | - |
+| [`MLL-Lab/ViewSuite-ScanNet`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-ScanNet) (gated) | the ScanNet corpus (P2V / V2P / IVP, every split) as text and camera poses, and with its 256 x 256 Habitat-Sim views in `corpus.tar.gz` (re-render script and per-image sha256 in the package) | - |
 | [`MLL-Lab/ViewSuite-AI2-THOR`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-AI2-THOR) | the AI2-THOR corpus, with its views | - |
-| [`MLL-Lab/ViewSuite-Habitat-GS-Rendered`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Habitat-GS-Rendered) (gated) | the Habitat-GS corpus with its views | - |
-| [`MLL-Lab/ViewSuite-Habitat-GS`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Habitat-GS) | the same corpus as text and camera poses, without views | - |
+| [`MLL-Lab/ViewSuite-Habitat-GS`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Habitat-GS) (gated) | the Habitat-GS corpus as text and camera poses, and with its views in `corpus.tar.gz` | - |
 | [`MLL-Lab/ViewSuite-VGD-Trajectories`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-VGD-Trajectories) | training trajectories of the ScanNet main method: the RL episodes of every round, view-graph snapshots, the distilled SFT data | - |
 | [`MLL-Lab/ViewSuite-Eval-Trajectories`](https://huggingface.co/datasets/MLL-Lab/ViewSuite-Eval-Trajectories) | per-episode test logs of the section 7 evaluations | - |
 
