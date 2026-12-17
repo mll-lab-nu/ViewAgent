@@ -10,7 +10,7 @@
 # that produced the paper's Habitat-GS split (commit c0bda36). paper itself defaults
 # tol_scale_with_step to false, so it is set here explicitly.
 #
-# n_envs / seed must equal the test row count N (the env reads row seed % N). 198 is the paper's
+# n_envs / seed must equal the test row count N (the env reads row seed % N). 235 is the paper's
 # test size; the launcher overrides them from the jsonl line counts. IVP renders come from the
 # Habitat-GS gsplat service (view_agent/envs/habitat_gs/_common/service/splat_service.py).
 # S / L for this corpus is by ground-truth path length (<= 5 / >= 6 actions):
@@ -22,9 +22,9 @@ corpus: ${oc.env:HABITAT_GS_CORPUS,${fileroot}/data/habitat_gs}
 
 envs:
   - name: HabitatGSP2V
-    n_envs: 198
+    n_envs: 235
     tag_id: habitat_gs_p2v
-    seed: [1, 198, 1]
+    seed: [1, 235, 1]
     split: test
     max_turns: 1
     harness: no_concat
@@ -35,9 +35,9 @@ envs:
       is_snap_every_step: false
 
   - name: HabitatGSV2P
-    n_envs: 198
+    n_envs: 235
     tag_id: habitat_gs_v2p
-    seed: [1, 198, 1]
+    seed: [1, 235, 1]
     split: test
     max_turns: 1
     harness: no_concat
@@ -48,9 +48,9 @@ envs:
       is_snap_every_step: false
 
   - name: HabitatGSIVP
-    n_envs: 198
+    n_envs: 235
     tag_id: habitat_gs_ivp
-    seed: [1, 198, 1]
+    seed: [1, 235, 1]
     split: test
     max_turns: 10
     harness: concat

@@ -5,7 +5,7 @@
 Same reader as ``paper_table`` (rows recovered from ``jsonl_idx`` + the jsonl in metrics.json,
 duplicate seeds of a resumed job dropped, No-Submit from ``success_no_submit``), but the bands
 are the paper's Habitat-GS ones: by ground-truth path length, Short <= 5 actions, Long >= 6
-(the released split has no path shorter than 3; 64 / 134 of 198 pairs). The unified view
+(the released split has no path shorter than 3; 81 / 154 of 235 pairs). The unified view
 distance of ``paper_table`` is not used here: with a per-scene step it is not comparable across
 scenes. Also prints Overall = mean of the three All columns, and a per-family split
 (InteriorGS ``interior_*`` vs the Habitat-GS authors' own reconstructions ``scene01``-``scene65``,

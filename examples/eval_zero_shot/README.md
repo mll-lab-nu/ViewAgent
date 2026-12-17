@@ -40,11 +40,16 @@ stack and the sampling. AI2-THOR tables use the paper's Table 31 split (Short = 
 `view_agent.eval.paper_table --short_by gt_len`), Habitat-GS
 tables `view_agent.eval.paper_table_habitat_gs` (Short = at most 5 actions).
 
-## Expected result (ours vs paper)
+## Expected result (ours vs arXiv v1)
+
+"ours" is what this code produces on the released data; these are the numbers of the ICLR 2027 camera-ready paper
+(main results table and the AI2-THOR / Habitat-GS appendix tables). One difference: Qwen2.5-VL-72B P2V is 34.9 here
+(strict answer parsing) and 35.1 in the paper, which also accepts alternative answer forms for that model.
+"arXiv v1" is the first preprint (old setting and data), kept for reference only.
 
 ScanNet, test (530 per task; Short / Long by view distance d < 3 / >= 3); P2V / V2P / IVP All and Overall (the mean):
 
-| model | ours P2V / V2P / IVP | ours Overall | paper P2V / V2P / IVP | paper Overall |
+| model | ours P2V / V2P / IVP | ours Overall | arXiv v1 P2V / V2P / IVP | arXiv v1 Overall |
 |---|---|---|---|---|
 | Gemini 3.1 Pro | 44.7 / 45.1 / 24.0 | 37.9 | 48.9 / 49.4 / 21.3 | 39.9 |
 | GPT-5.1 | 44.5 / 35.8 / 12.3 | 30.9 | 44.0 / 40.0 / 6.2 | 30.1 |
@@ -55,24 +60,24 @@ ScanNet, test (530 per task; Short / Long by view distance d < 3 / >= 3); P2V / 
 
 AI2-THOR, test (252 per task; Short / Long = 28 / 224); IVP S / L / All:
 
-| model | ours P2V / V2P | ours IVP | paper IVP (Overall) |
+| model | ours P2V / V2P | ours IVP | arXiv v1 IVP (Overall) |
 |---|---|---|---|
 | Gemini 3.1 Pro | 56.7 / 55.6 | 57.1 / 36.6 / 38.9 | 21.1 / 15.9 / 16.7 (54.2) |
-| GPT-5.1 | 52.4 / 48.0 | 57.1 / 14.7 / 19.4 | not in the paper |
+| GPT-5.1 | 52.4 / 48.0 | 57.1 / 14.7 / 19.4 | not in arXiv v1 |
 | Qwen2.5-VL-7B | 28.6 / 22.2 | 3.6 / 0.0 / 0.4 | 13.2 / 4.2 / 5.6 |
 | random (5 seeds) | 25.6 / 24.6 | 11.4 / 0.4 / 1.6 | 10.5 / 5.4 / 6.2 |
 
-Habitat-GS, test (235 per task; Short / Long = 81 / 154; our test split is regenerated, the paper's has 198):
+Habitat-GS, test (235 per task; Short / Long = 81 / 154; the arXiv v1 split had 198):
 
-| model | ours P2V / V2P | ours IVP | paper P2V / V2P / IVP (Overall) |
+| model | ours P2V / V2P | ours IVP | arXiv v1 P2V / V2P / IVP (Overall) |
 |---|---|---|---|
 | Gemini 3.1 Pro | 73.6 / 74.5 | 27.2 / 20.8 / 23.0 | 74.2 / 68.7 / 16.7 (53.2) |
-| GPT-5.1 | 66.4 / 58.3 | 13.6 / 8.4 / 10.2 | not in the paper |
+| GPT-5.1 | 66.4 / 58.3 | 13.6 / 8.4 / 10.2 | not in arXiv v1 |
 | Qwen2.5-VL-7B | 28.9 / 26.0 | 0.0 / 0.0 / 0.0 | 39.4 / 27.3 / 0.5 (22.4) |
 | random navigation (5 seeds) | - | 0.25 / 0.65 / 0.51 | IVP 1.0 |
 
 The planning gap holds on all three corpora: every model's P2V / V2P is far above its IVP. P2V / V2P options were
-regenerated (canonical, exchangeable distractors), so those columns do not compare point by point with the paper.
+regenerated (canonical, exchangeable distractors), so those columns do not compare point by point with arXiv v1.
 
 ## Files
 
